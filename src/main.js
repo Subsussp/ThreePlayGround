@@ -271,6 +271,7 @@ document.querySelectorAll('.export').forEach((e)=>{
     wireframe: false,
     preview_3D: true,
     openPanelOnChange: true,
+    buildImportedModelsFromScratch: false
   }
 
   // Set the material to a wireframe standard as a default for the geometries
@@ -2803,6 +2804,12 @@ const materialDefaultProperties = {
           saveSettingState()
         })
       }   
+      else if(key == 'buildImportedModelsFromScratch'){
+        select.addEventListener('change',(event)=>{
+          settings.buildImportedModelsFromScratch = event.target.value === "true"
+          saveSettingState()
+        })
+      }   
       else {
         select.addEventListener('change',(event)=>{
           settings[key] = event.target.value === "true"
@@ -3627,19 +3634,25 @@ const materialDefaultProperties = {
     }
 
   }
-  function handleExport(child) {    
+  function handleExport(child) {   
+
     if(child.type && Object.hasOwn(THREE,child.type) && !child.userData?.isLightHelper && !child?.isTransformControlsRoot){
         // if(child?.userData?.isFileImport && child.isGroup){
         //   handleImportedSceneExport(child)
         //   return null
         // }
-        if(child.isGroup){
+        if(child?.userData?.isFileImport && !settings.buildImportedModelsFromScratch){
+          handleImportedSceneExport(child)
+          return null
+        }
+        if(child?.children.length >= 1){
           let name = generateName('group')
           codeSection += `let ${name} = new THREE.Group()\n`
           changeIfNotDefaultTransformValues(child)
-          child.children.forEach((groupChild)=>handleExport(groupChild,name))
           sceneAddSection += `scene.add(${name})\n`
+          child.children.forEach((groupChild)=>handleExport(groupChild,name))
           return
+      
         }
 
         // console.log(child);
@@ -3692,7 +3705,7 @@ const materialDefaultProperties = {
     let fileNameWithoutExtention = child.userData.fileName
     importSection += `import { ${loaderMap[child.userData.fileExtention]} } from 'three/addons/loaders/${loaderMap[child.userData.fileExtention]}.js';\n`
     codeSection += `let loader = THREE.${loaderMap[child.userData.fileExtention]}()
-let ${fileNameWithoutExtention} = await loader.loadAsync("./assets/${child.userData.name}")\n`
+let ${fileNameWithoutExtention.replaceAll(' ', "_")} = await loader.loadAsync("./assets/${child.userData.name}")\n`
     changeIfNotDefaultTransformValues(child,fileNameWithoutExtention)
 sceneAddSection += `scene.add(${fileNameWithoutExtention}.scene)\n` 
   }
@@ -3744,8 +3757,8 @@ ${geoVarName}.setIndex(${bufferName})\n`
   }
   function handleLightExport(child,group) {
     let lightName = generateName(child.type)    
-    codeSection += `let ${lightName} = THREE.${child.type}()`
-    sceneAddSection += `${group ?? 'scene'}.add(${lightName})\n` 
+    codeSection += `let ${lightName} = THREE.${child.type}();\n`
+    sceneAddSection += `${group ?? 'scene'}.add(${lightName});\n` 
 
   }
   }
@@ -4373,16 +4386,32 @@ composer.addPass( outputPass );
       exportCode += sceneAddSection 
       exportCode += text
       handleAnimate()
+      
       exportCode += animateSection 
-      let codeExportElement = document.getElementById('language-js')
-      codeExportElement.textContent = exportCode
-      Prism.highlightElement(codeExportElement);
-    })
+      if(exportCode.length > 1000000){
+        downloadText(exportCode)
+      }else{
+        let codeExportElement = document.getElementById('language-js')
+        codeExportElement.textContent = exportCode
+        Prism.highlightElement(codeExportElement);
+      }
+      })
 
     function getConstructorParamters(object){
       let source = object.toString()
       let match = source.match(/this\.parameters\s*=\s*\{([\s\S]*?)\}/)
       return match[1].split(',').map(param => param.trim())
+    }
+    function downloadText(textContent){
+      const blob = new Blob([textContent],{type:"text/plain;charset=utf-8" })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = url
+      a.download = 'code.js'
+      document.body.append(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
     }
     // End of Export Code 
 
