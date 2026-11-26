@@ -161,6 +161,7 @@ async function createEditor(mainscene,initialization,rawObject){
   let functionAfterPhotoUpload;
   let effectsNames = [];
   let chosenLayer;
+  let chosenEffect;
   let mainScene;
   let MainRealscene;
   let mainCamera;
@@ -1944,14 +1945,6 @@ const materialDefaultProperties = {
      mesh: new THREE.Sprite( spmaterial.clone() ),
     }
   }
-  let cameras = {
-    OrthographicCamera:{
-
-    },
-    PerspectiveCamera:{
-
-    }
-  }
 
   let panel = {
     width: 450
@@ -2641,27 +2634,9 @@ const materialDefaultProperties = {
         let effectStack = document.createElement('div')
         effectStack.id = 'effectsPanel'
         if((rawObject?.effectsNames?.length ?? 0 > 0)){
-          rawObject.effectsNames.forEach((effectName)=>{
-            let effect = document.createElement('div')
-            let effectSpan = document.createElement('span')
-            effect.className = 'effect'
-            effectSpan.innerHTML = effectName
-            effectSpan.dataset.effect = effectName
-            effect.innerHTML = `<i class="far fa-arrows-alt handle"></i>` + effectSpan.outerHTML
-            
-            effectStack.append(effect)
-          })
+          handleEffects(rawObject.effectsNames)
         }else{
-          effectsNames.forEach((effectName)=>{
-            let effect = document.createElement('div')
-            let effectSpan = document.createElement('span')
-            effect.className = 'effect'
-            effectSpan.innerHTML = effectName
-            effectSpan.dataset.effect = effectName
-            effect.innerHTML = `<i class="far fa-arrows-alt handle"></i>` + effectSpan.outerHTML
-            
-            effectStack.append(effect)
-          })
+          handleEffects(effectsNames)
         }
 
         new Sortable(effectStack, {
@@ -2688,6 +2663,22 @@ const materialDefaultProperties = {
         mainComposer.passes.push(effectPass);
     }
 }
+      function handleEffects(effectStack) {
+        effectStack.forEach((effectName)=>{
+            let effect = document.createElement('div')
+            let effectSpan = document.createElement('span')
+            effect.className = 'effect'
+            effectSpan.innerHTML = effectName
+            effectSpan.dataset.effect = effectName
+            effect.innerHTML = `<i class="far fa-arrows-alt handle"></i>` + effectSpan.outerHTML
+            effect.addEventListener('click',(e)=>{
+              console.log(effectStack);
+              
+              // chosenEffect = effect
+            })
+            effectStack.append(effect)
+          })
+      }
       panelContainer.appendChild(effectStack)
       }
       objectContainer.innerHTML = ""
