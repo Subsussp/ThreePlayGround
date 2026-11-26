@@ -250,7 +250,8 @@ input.Number::selection {
 
 #objectPanel,
 #geometryPanel,
-#materialPanel
+#materialPanel,
+#effectPanel
  {
     height: 100%;
     display: none;

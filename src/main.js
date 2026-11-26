@@ -160,6 +160,7 @@ async function createEditor(mainscene,initialization,rawObject){
   let fileName;
   let functionAfterPhotoUpload;
   let effectsNames = [];
+  let sceneEffects = [];
   let chosenLayer;
   let chosenEffect;
   let mainScene;
@@ -2355,6 +2356,8 @@ const materialDefaultProperties = {
             
             let specialEffect = effects[objects[i]].create(mainRenderer,mainScene,mainCamera)
             effectsNames.push(objects[i])
+            specialEffect.name = objects[i]
+            sceneEffects.push(specialEffect)
             mainComposer.addPass( specialEffect )
             let outputPass = new OutputPass()
             mainComposer.addPass( outputPass )
@@ -2633,6 +2636,7 @@ const materialDefaultProperties = {
         meshComponentContainer.appendChild(label)
         let effectStack = document.createElement('div')
         effectStack.id = 'effectsPanel'
+
         if((rawObject?.effectsNames?.length ?? 0 > 0)){
           handleEffects(rawObject.effectsNames)
         }else{
@@ -2644,8 +2648,8 @@ const materialDefaultProperties = {
           handle: '.handle',
           onEnd: () => {
               updateComposerOrder();
-          }
-});
+          }})
+;
       function updateComposerOrder() {
     const order = [...effectStack.children]
         .map(el => el.children[1].dataset.effect);
@@ -2663,8 +2667,8 @@ const materialDefaultProperties = {
         mainComposer.passes.push(effectPass);
     }
 }
-      function handleEffects(effectStack) {
-        effectStack.forEach((effectName)=>{
+      function handleEffects(sceneEffect) {
+        sceneEffect.forEach((effectName)=>{
             let effect = document.createElement('div')
             let effectSpan = document.createElement('span')
             effect.className = 'effect'
@@ -2672,8 +2676,12 @@ const materialDefaultProperties = {
             effectSpan.dataset.effect = effectName
             effect.innerHTML = `<i class="far fa-arrows-alt handle"></i>` + effectSpan.outerHTML
             effect.addEventListener('click',(e)=>{
-              console.log(effectStack);
+              console.log(sceneEffects)
+              panelContainer.querySelector('#effectPanel')?.remove()
+              chosenEffect = sceneEffects.find((effect)=>effect.name == effectName)
               
+              createEffectPanel(chosenEffect,panelContainer)
+              // console.log(sceneEffect);
               // chosenEffect = effect
             })
             effectStack.append(effect)
@@ -3305,6 +3313,25 @@ const materialDefaultProperties = {
     panelContainer.appendChild(panel)
   }
 
+  function createEffectPanel(effect,panelContainer) {
+    let panel = document.createElement('div')
+    panel.id = 'effectPanel'
+    panel.style.display = 'block'
+    let row = createRow('effectType')
+    let keyElement = createKeyElement('type')
+    let displayedName = createCustomText(effect.name)
+    displayedName.style.color = 'white'
+    console.log( Object.keys(effect));
+    
+    if(effect.uniforms){ 
+      Object.keys(effect.uniforms).forEach((key,i)=>{
+        console.log(key)
+      })
+    }
+    row.append(keyElement,displayedName)
+    panel.append(row)
+    panelContainer.appendChild(panel)
+  }
   function createRow(key){
     let row = document.createElement('div')
     row.className = `Row ${key}`
@@ -4003,6 +4030,8 @@ animate()`
           effectsNames = rawObject.effectsNames
           rawObject.effectsNames.forEach((effect)=>{
             let specialEffect = effects[effect].create(mainRenderer,mainScene,mainCamera)
+            specialEffect.name = effect
+            sceneEffects.push( specialEffect )
             mainComposer.addPass( specialEffect )
           })
           
