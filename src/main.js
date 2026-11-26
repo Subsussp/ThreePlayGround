@@ -4344,7 +4344,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 
 `;        
       codeSection = `\nlet scene = new THREE.Scene()
-let camera = new THREE.${mainCamera.type}(${[...mainCameraParam]})
+let camera = new THREE.${mainCamera.type}(${[...mainCameraParam.map((c,index)=>index === 1 ? 'window.innerWidth / window.innerHeight': c)]})
 let renderer = new THREE.${mainRenderer?.isWebGLRenderer ? 'WebGLRenderer' : mainRenderer?.isWebGPURenderer ? 'WebGPURenderer' : 'EDIT_THIS_AND_USE_ANY_RENDERER'  }()
 renderer.setSize(window.innerWidth,window.innerHeight)
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
