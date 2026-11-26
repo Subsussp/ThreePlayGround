@@ -3809,7 +3809,8 @@ animate()`
               e.userData.name = e?.userData.isFileImport ? fileName ?? e.userData.name : e.name
             }
             let subContainer= document.createElement('div')
-            appendLayer(e ,parent,'type ',e?.isGroup && !e?.userData.isFileImport)
+            let layer = appendLayer(e ,parent,'type ',e?.isGroup && !e?.userData.isFileImport)
+            subContainer.setAttribute("data-uuid",e?.uuid)
             subContainer.style.marginLeft = "22px"
             e?.children.forEach((f)=>{
               let subSubContainer= document.createElement('div')
@@ -3856,7 +3857,7 @@ animate()`
       mainInit('main')
     })
     fixed ? parent.prepend(layer) : parent.appendChild(layer)
-    return parent
+    return layer
   }
 
   function updateInfo(){
@@ -4293,14 +4294,17 @@ animate()`
         if(chosenLayer && chosenLayer.uuid !== mainScene.uuid && chosenLayer.uuid !== mainCamera.uuid ){
           TC.detach()
           hideTransformAndSelectionBox()
-          let chosenHtmlLayer = layerContainer.querySelector(`[data-uuid="${chosenLayer.uuid}"]`)
-          chosenHtmlLayer && chosenHtmlLayer.parentElement != layerContainer ? chosenHtmlLayer.parentElement.remove() : chosenHtmlLayer.parentElement.replaceChildren()
+          let chosenHtmlLayer = layerContainer.querySelectorAll(`[data-uuid="${chosenLayer.uuid}"]`)
+          chosenHtmlLayer.forEach((layer)=>layer.remove())
           if(chosenLayer?.isLight){
             chosenLayer.userData?.object && (mainScene.getObjectByProperty('uuid', chosenLayer.userData.object)).removeFromParent()
-            if(chosenLayer.target){
+            if(chosenLayer.target && !chosenLayer.userData.isTargetRemoved){
               layerContainer.querySelector(`[data-uuid="${chosenLayer.target}"]`).remove()
               (mainScene.getObjectByProperty('uuid', chosenLayer.target)).removeFromParent()
             }
+          }
+          if(chosenLayer?.userData.isTarget){
+             mainScene.getObjectByProperty('uuid', chosenLayer.userData.object).light.userData.isTargetRemoved = true
           }
 
           chosenLayer.removeFromParent() 
