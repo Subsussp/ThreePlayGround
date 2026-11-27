@@ -155,6 +155,7 @@ async function createEditor(mainscene,initialization,rawObject){
   let animateSection;
   let mainRenderer;
   let mainComposer;
+  let fullscreen;
   let vertexEditing = window.localStorage.getItem('vertexEditing') != undefined ? window.localStorage.getItem('vertexEditing') == 'true' : false;  
   let timeOutHandle;
   let fileName;
@@ -179,6 +180,8 @@ async function createEditor(mainscene,initialization,rawObject){
   const code = document.querySelector("#language-js");
   let codecont = document.getElementById('language-jsContain');
   let vertexEdit = document.getElementById('vertexEditing');
+  let showHelpers = document.getElementById('showHelpers');
+  let fullScreen = document.getElementById('fullScreen');
   let out = false
 
   let copyTimeout;
@@ -212,52 +215,71 @@ async function createEditor(mainscene,initialization,rawObject){
     const url = URL.createObjectURL(file);
     functionAfterPhotoUpload(url)
 })
-codecont.addEventListener('mouseover',(e)=>out = false)
-codecont.addEventListener('mouseout',(e)=>out = true)
-document.querySelectorAll('.export').forEach((e)=>{    
-  e.addEventListener('mouseup',async (element)=>{
-    element.stopPropagation()
-    let exportFileExtention = element.target.innerText
+  codecont.addEventListener('mouseover',(e)=>out = false)
+  codecont.addEventListener('mouseout',(e)=>out = true)
+  document.querySelectorAll('.export').forEach((e)=>{    
+    e.addEventListener('mouseup',async (element)=>{
+      element.stopPropagation()
+      let exportFileExtention = element.target.innerText
 
-    
-    if(exportFileExtention.toLowerCase() == 'drc'){
-      const { DRACOExporter } = await import( 'three/addons/exporters/DRACOExporter.js' );
-      let exporter = new DRACOExporter()
       
-      const options = {
-        decodeSpeed: 5,
-        encodeSpeed: 5,
-        encoderMethod: DRACOExporter.MESH_EDGEBREAKER_ENCODING,
-        quantization: [ 16, 8, 8, 8, 8 ],
-        exportUvs: true,
-        exportNormals: true,
-        exportColor: chosenLayer?.geometry?.hasAttribute( 'color' )
-    };
-    
-      let data = await exporter.parseAsync(chosenLayer,options);
-      saveBuffer(data, 'model.drc')
-    }else if(exportFileExtention.toLowerCase() == 'glb' || exportFileExtention.toLowerCase() == 'gltf' ){
-      const { GLTFExporter } = await import( 'three/addons/exporters/GLTFExporter.js' );
-      let exporter = new GLTFExporter();
-      const copyOfChildren = mainScene.children.filter((child) => {
-          return !(
-              child?.isTransformControls ||
-              child.name === "TransformControlsHelper" ||
-              child?.userData?.isVertexNormalsHelper
-          );
-      });
-      exporter.parse(copyOfChildren,function (result){
-        saveBuffer(exportFileExtention == 'GLTF' ? JSON.stringify(result, null, 2) : result, `scene.${element.target.innerText}`)
-      })
-    }
+      if(exportFileExtention.toLowerCase() == 'drc'){
+        const { DRACOExporter } = await import( 'three/addons/exporters/DRACOExporter.js' );
+        let exporter = new DRACOExporter()
+        
+        const options = {
+          decodeSpeed: 5,
+          encodeSpeed: 5,
+          encoderMethod: DRACOExporter.MESH_EDGEBREAKER_ENCODING,
+          quantization: [ 16, 8, 8, 8, 8 ],
+          exportUvs: true,
+          exportNormals: true,
+          exportColor: chosenLayer?.geometry?.hasAttribute( 'color' )
+      };
+      
+        let data = await exporter.parseAsync(chosenLayer,options);
+        saveBuffer(data, 'model.drc')
+      }else if(exportFileExtention.toLowerCase() == 'glb' || exportFileExtention.toLowerCase() == 'gltf' ){
+        const { GLTFExporter } = await import( 'three/addons/exporters/GLTFExporter.js' );
+        let exporter = new GLTFExporter();
+        const copyOfChildren = mainScene.children.filter((child) => {
+            return !(
+                child?.isTransformControls ||
+                child.name === "TransformControlsHelper" ||
+                child?.userData?.isVertexNormalsHelper
+            );
+        });
+        exporter.parse(copyOfChildren,function (result){
+          saveBuffer(exportFileExtention == 'GLTF' ? JSON.stringify(result, null, 2) : result, `scene.${element.target.innerText}`)
+        })
+      }
 
+    })
   })
-})
   vertexEdit.addEventListener('click',(e)=>{
     vertexEditing = !vertexEdit.classList.contains('beforeChecked')
     addOrRemoveVertices(true)
     window.localStorage.setItem('vertexEditing',vertexEditing) 
   })
+
+  showHelpers.addEventListener('click',(e)=>{
+    settings.showHelpers = String(!showHelpers.classList.contains('beforeChecked'))
+    if(settings.showHelpers === "true" ){
+      showHelpers.classList.add('beforeChecked');
+    }else{
+      showHelpers.classList.remove('beforeChecked');
+    }
+
+    mainScene.traverse((object)=>{
+      if(object?.userData.isLightHelper){
+        object.visible = settings.showHelpers === "true"
+      }
+    })
+    saveSettingState()
+    window.localStorage.setItem('showHelpers',showHelpers) 
+  })
+
+  fullScreen.addEventListener('click',(e)=>enterFullScreen())
   // delete the loaderMap after you finish
   let loaderMap = {
     glb: 'GLTFLoader',
@@ -1085,362 +1107,362 @@ document.querySelectorAll('.export').forEach((e)=>{
 },
   };
   const arrayOfMaterialNames = Object.keys(materialProperties)
-const materialDefaultProperties = {
-    MeshBasicMaterial: {
-        color: 0xffffff,
-        map: null,
-        lightMap: null,
-        lightMapIntensity: 1,
-        aoMap: null,
-        aoMapIntensity: 1,
-        specularMap: null,
-        alphaMap: null,
-        envMap: null,
-        envMapRotation: [0, 0, 0],
-        combine: THREE.MultiplyOperation,
-        reflectivity: 1,
-        refractionRatio: 0.98,
-        wireframe: false,
-        wireframeLinewidth: 1,
-        wireframeLinecap: "round",
-        wireframeLinejoin: "round",
-        fog: true,
-        opacity: 1,
-        transparent: false
-    },
+  const materialDefaultProperties = {
+      MeshBasicMaterial: {
+          color: 0xffffff,
+          map: null,
+          lightMap: null,
+          lightMapIntensity: 1,
+          aoMap: null,
+          aoMapIntensity: 1,
+          specularMap: null,
+          alphaMap: null,
+          envMap: null,
+          envMapRotation: [0, 0, 0],
+          combine: THREE.MultiplyOperation,
+          reflectivity: 1,
+          refractionRatio: 0.98,
+          wireframe: false,
+          wireframeLinewidth: 1,
+          wireframeLinecap: "round",
+          wireframeLinejoin: "round",
+          fog: true,
+          opacity: 1,
+          transparent: false
+      },
 
-    MeshLambertMaterial: {
-        color: 0xffffff,
-        emissive: 0x000000,
-        emissiveIntensity: 1,
-        emissiveMap: null,
-        map: null,
-        lightMap: null,
-        lightMapIntensity: 1,
-        aoMap: null,
-        aoMapIntensity: 1,
-        bumpMap: null,
-        bumpScale: 1,
-        normalMap: null,
-        normalMapType: THREE.TangentSpaceNormalMap,
-        normalScale: [1, 1],
-        displacementMap: null,
-        displacementScale: 1,
-        displacementBias: 0,
-        alphaMap: null,
-        envMap: null,
-        envMapRotation: [0, 0, 0],
-        combine: THREE.MultiplyOperation,
-        reflectivity: 1,
-        refractionRatio: 0.98,
-        wireframe: false,
-        wireframeLinewidth: 1,
-        flatShading: false,
-        fog: true,
-        opacity: 1,
-        transparent: false
-    },
+      MeshLambertMaterial: {
+          color: 0xffffff,
+          emissive: 0x000000,
+          emissiveIntensity: 1,
+          emissiveMap: null,
+          map: null,
+          lightMap: null,
+          lightMapIntensity: 1,
+          aoMap: null,
+          aoMapIntensity: 1,
+          bumpMap: null,
+          bumpScale: 1,
+          normalMap: null,
+          normalMapType: THREE.TangentSpaceNormalMap,
+          normalScale: [1, 1],
+          displacementMap: null,
+          displacementScale: 1,
+          displacementBias: 0,
+          alphaMap: null,
+          envMap: null,
+          envMapRotation: [0, 0, 0],
+          combine: THREE.MultiplyOperation,
+          reflectivity: 1,
+          refractionRatio: 0.98,
+          wireframe: false,
+          wireframeLinewidth: 1,
+          flatShading: false,
+          fog: true,
+          opacity: 1,
+          transparent: false
+      },
 
-    MeshPhongMaterial: {
-        color: 0xffffff,
-        specular: 0x111111,
-        shininess: 30,
-        map: null,
-        lightMap: null,
-        lightMapIntensity: 1,
-        aoMap: null,
-        aoMapIntensity: 1,
-        emissive: 0x000000,
-        emissiveIntensity: 1,
-        emissiveMap: null,
-        bumpMap: null,
-        bumpScale: 1,
-        normalMap: null,
-        normalMapType: THREE.TangentSpaceNormalMap,
-        normalScale: [1, 1],
-        displacementMap: null,
-        displacementScale: 1,
-        displacementBias: 0,
-        specularMap: null,
-        alphaMap: null,
-        envMap: null,
-        envMapRotation: [0, 0, 0],
-        combine: THREE.MultiplyOperation,
-        reflectivity: 1,
-        refractionRatio: 0.98,
-        wireframe: false,
-        wireframeLinewidth: 1,
-        flatShading: false,
-        fog: true,
-        opacity: 1,
-        transparent: false
-    },
+      MeshPhongMaterial: {
+          color: 0xffffff,
+          specular: 0x111111,
+          shininess: 30,
+          map: null,
+          lightMap: null,
+          lightMapIntensity: 1,
+          aoMap: null,
+          aoMapIntensity: 1,
+          emissive: 0x000000,
+          emissiveIntensity: 1,
+          emissiveMap: null,
+          bumpMap: null,
+          bumpScale: 1,
+          normalMap: null,
+          normalMapType: THREE.TangentSpaceNormalMap,
+          normalScale: [1, 1],
+          displacementMap: null,
+          displacementScale: 1,
+          displacementBias: 0,
+          specularMap: null,
+          alphaMap: null,
+          envMap: null,
+          envMapRotation: [0, 0, 0],
+          combine: THREE.MultiplyOperation,
+          reflectivity: 1,
+          refractionRatio: 0.98,
+          wireframe: false,
+          wireframeLinewidth: 1,
+          flatShading: false,
+          fog: true,
+          opacity: 1,
+          transparent: false
+      },
 
-    MeshToonMaterial: {
-        color: 0xffffff,
-        map: null,
-        gradientMap: null,
-        lightMap: null,
-        lightMapIntensity: 1,
-        aoMap: null,
-        aoMapIntensity: 1,
-        emissive: 0x000000,
-        emissiveIntensity: 1,
-        emissiveMap: null,
-        bumpMap: null,
-        bumpScale: 1,
-        normalMap: null,
-        normalMapType: THREE.TangentSpaceNormalMap,
-        normalScale: [1, 1],
-        displacementMap: null,
-        displacementScale: 1,
-        displacementBias: 0,
-        alphaMap: null,
-        wireframe: false,
-        wireframeLinewidth: 1,
-        flatShading: false,
-        fog: true,
-        opacity: 1,
-        transparent: false
-    },
+      MeshToonMaterial: {
+          color: 0xffffff,
+          map: null,
+          gradientMap: null,
+          lightMap: null,
+          lightMapIntensity: 1,
+          aoMap: null,
+          aoMapIntensity: 1,
+          emissive: 0x000000,
+          emissiveIntensity: 1,
+          emissiveMap: null,
+          bumpMap: null,
+          bumpScale: 1,
+          normalMap: null,
+          normalMapType: THREE.TangentSpaceNormalMap,
+          normalScale: [1, 1],
+          displacementMap: null,
+          displacementScale: 1,
+          displacementBias: 0,
+          alphaMap: null,
+          wireframe: false,
+          wireframeLinewidth: 1,
+          flatShading: false,
+          fog: true,
+          opacity: 1,
+          transparent: false
+      },
 
-    MeshStandardMaterial: {
-        color: 0xffffff,
-        roughness: 1,
-        metalness: 0,
-        map: null,
-        lightMap: null,
-        lightMapIntensity: 1,
-        aoMap: null,
-        aoMapIntensity: 1,
-        emissive: 0x000000,
-        emissiveIntensity: 1,
-        emissiveMap: null,
-        bumpMap: null,
-        bumpScale: 1,
-        normalMap: null,
-        normalMapType: THREE.TangentSpaceNormalMap,
-        normalScale: [1, 1],
-        displacementMap: null,
-        displacementScale: 1,
-        displacementBias: 0,
-        roughnessMap: null,
-        metalnessMap: null,
-        alphaMap: null,
-        envMap: null,
-        envMapRotation: [0, 0, 0],
-        flatShading: false,
-        fog: true,
-        opacity: 1,
-        transparent: false
-    },
+      MeshStandardMaterial: {
+          color: 0xffffff,
+          roughness: 1,
+          metalness: 0,
+          map: null,
+          lightMap: null,
+          lightMapIntensity: 1,
+          aoMap: null,
+          aoMapIntensity: 1,
+          emissive: 0x000000,
+          emissiveIntensity: 1,
+          emissiveMap: null,
+          bumpMap: null,
+          bumpScale: 1,
+          normalMap: null,
+          normalMapType: THREE.TangentSpaceNormalMap,
+          normalScale: [1, 1],
+          displacementMap: null,
+          displacementScale: 1,
+          displacementBias: 0,
+          roughnessMap: null,
+          metalnessMap: null,
+          alphaMap: null,
+          envMap: null,
+          envMapRotation: [0, 0, 0],
+          flatShading: false,
+          fog: true,
+          opacity: 1,
+          transparent: false
+      },
 
-    MeshPhysicalMaterial: {
-        color: 0xffffff,
-        roughness: 1,
-        metalness: 0,
-        map: null,
-        lightMap: null,
-        lightMapIntensity: 1,
-        aoMap: null,
-        aoMapIntensity: 1,
-        emissive: 0x000000,
-        emissiveIntensity: 1,
-        emissiveMap: null,
-        bumpMap: null,
-        bumpScale: 1,
-        normalMap: null,
-        normalMapType: THREE.TangentSpaceNormalMap,
-        normalScale: [1, 1],
-        displacementMap: null,
-        displacementScale: 1,
-        displacementBias: 0,
-        roughnessMap: null,
-        metalnessMap: null,
-        alphaMap: null,
-        envMap: null,
-        envMapRotation: [0, 0, 0],
+      MeshPhysicalMaterial: {
+          color: 0xffffff,
+          roughness: 1,
+          metalness: 0,
+          map: null,
+          lightMap: null,
+          lightMapIntensity: 1,
+          aoMap: null,
+          aoMapIntensity: 1,
+          emissive: 0x000000,
+          emissiveIntensity: 1,
+          emissiveMap: null,
+          bumpMap: null,
+          bumpScale: 1,
+          normalMap: null,
+          normalMapType: THREE.TangentSpaceNormalMap,
+          normalScale: [1, 1],
+          displacementMap: null,
+          displacementScale: 1,
+          displacementBias: 0,
+          roughnessMap: null,
+          metalnessMap: null,
+          alphaMap: null,
+          envMap: null,
+          envMapRotation: [0, 0, 0],
 
-        anisotropy: 0,
-        anisotropyRotation: 0,
-        anisotropyMap: null,
+          anisotropy: 0,
+          anisotropyRotation: 0,
+          anisotropyMap: null,
 
-        clearcoat: 0,
-        clearcoatMap: null,
-        clearcoatRoughness: 0,
-        clearcoatRoughnessMap: null,
-        clearcoatNormalMap: null,
-        clearcoatNormalScale: [1, 1],
+          clearcoat: 0,
+          clearcoatMap: null,
+          clearcoatRoughness: 0,
+          clearcoatRoughnessMap: null,
+          clearcoatNormalMap: null,
+          clearcoatNormalScale: [1, 1],
 
-        ior: 1.5,
+          ior: 1.5,
 
-        iridescence: 0,
-        iridescenceIOR: 1.3,
-        iridescenceThicknessRange: [100, 400],
-        iridescenceMap: null,
-        iridescenceThicknessMap: null,
+          iridescence: 0,
+          iridescenceIOR: 1.3,
+          iridescenceThicknessRange: [100, 400],
+          iridescenceMap: null,
+          iridescenceThicknessMap: null,
 
-        sheen: 0,
-        sheenColor: 0x000000,
-        sheenColorMap: null,
-        sheenRoughness: 1,
-        sheenRoughnessMap: null,
+          sheen: 0,
+          sheenColor: 0x000000,
+          sheenColorMap: null,
+          sheenRoughness: 1,
+          sheenRoughnessMap: null,
 
-        specularIntensity: 1,
-        specularColor: 0xffffff,
-        specularColorMap: null,
-        specularIntensityMap: null,
+          specularIntensity: 1,
+          specularColor: 0xffffff,
+          specularColorMap: null,
+          specularIntensityMap: null,
 
-        transmission: 0,
-        transmissionMap: null,
+          transmission: 0,
+          transmissionMap: null,
 
-        thickness: 0,
-        thicknessMap: null,
+          thickness: 0,
+          thicknessMap: null,
 
-        attenuationDistance: Infinity,
-        attenuationColor: 0xffffff,
+          attenuationDistance: Infinity,
+          attenuationColor: 0xffffff,
 
-        dispersion: 0,
+          dispersion: 0,
 
-        flatShading: false,
-        fog: true,
-        opacity: 1,
-        transparent: false
-    },
+          flatShading: false,
+          fog: true,
+          opacity: 1,
+          transparent: false
+      },
 
-    MeshMatcapMaterial: {
-        color: 0xffffff,
-        matcap: null,
-        map: null,
-        bumpMap: null,
-        bumpScale: 1,
-        normalMap: null,
-        normalMapType: THREE.TangentSpaceNormalMap,
-        normalScale: [1, 1],
-        displacementMap: null,
-        displacementScale: 1,
-        displacementBias: 0,
-        alphaMap: null,
-        flatShading: false,
-        fog: true,
-        opacity: 1,
-        transparent: false
-    },
+      MeshMatcapMaterial: {
+          color: 0xffffff,
+          matcap: null,
+          map: null,
+          bumpMap: null,
+          bumpScale: 1,
+          normalMap: null,
+          normalMapType: THREE.TangentSpaceNormalMap,
+          normalScale: [1, 1],
+          displacementMap: null,
+          displacementScale: 1,
+          displacementBias: 0,
+          alphaMap: null,
+          flatShading: false,
+          fog: true,
+          opacity: 1,
+          transparent: false
+      },
 
-    MeshNormalMaterial: {
-        flatShading: false,
-        wireframe: false,
-        wireframeLinewidth: 1,
-        fog: true,
-        bumpMap: null,
-        bumpScale: 1,
-        normalMap: null,
-        normalMapType: THREE.TangentSpaceNormalMap,
-        normalScale: [1, 1],
-        displacementMap: null,
-        displacementScale: 1,
-        displacementBias: 0,
-        opacity: 1,
-        transparent: false
-    },
+      MeshNormalMaterial: {
+          flatShading: false,
+          wireframe: false,
+          wireframeLinewidth: 1,
+          fog: true,
+          bumpMap: null,
+          bumpScale: 1,
+          normalMap: null,
+          normalMapType: THREE.TangentSpaceNormalMap,
+          normalScale: [1, 1],
+          displacementMap: null,
+          displacementScale: 1,
+          displacementBias: 0,
+          opacity: 1,
+          transparent: false
+      },
 
-    MeshDepthMaterial: {
-        depthPacking: THREE.BasicDepthPacking,
-        displacementMap: null,
-        displacementScale: 1,
-        displacementBias: 0,
-        wireframe: false,
-        wireframeLinewidth: 1,
-        fog: true,
-        opacity: 1,
-        transparent: false
-    },
+      MeshDepthMaterial: {
+          depthPacking: THREE.BasicDepthPacking,
+          displacementMap: null,
+          displacementScale: 1,
+          displacementBias: 0,
+          wireframe: false,
+          wireframeLinewidth: 1,
+          fog: true,
+          opacity: 1,
+          transparent: false
+      },
 
-    MeshDistanceMaterial: {
-        displacementMap: null,
-        displacementScale: 1,
-        displacementBias: 0,
-        fog: true,
-        opacity: 1,
-        transparent: false
-    },
+      MeshDistanceMaterial: {
+          displacementMap: null,
+          displacementScale: 1,
+          displacementBias: 0,
+          fog: true,
+          opacity: 1,
+          transparent: false
+      },
 
-    PointsMaterial: {
-        color: 0xffffff,
-        map: null,
-        alphaMap: null,
-        size: 1,
-        sizeAttenuation: true,
-        fog: true,
-        opacity: 1,
-        transparent: false
-    },
+      PointsMaterial: {
+          color: 0xffffff,
+          map: null,
+          alphaMap: null,
+          size: 1,
+          sizeAttenuation: true,
+          fog: true,
+          opacity: 1,
+          transparent: false
+      },
 
-    SpriteMaterial: {
-        color: 0xffffff,
-        map: null,
-        alphaMap: null,
-        rotation: 0,
-        sizeAttenuation: true,
-        fog: true,
-        opacity: 1,
-        transparent: false
-    },
+      SpriteMaterial: {
+          color: 0xffffff,
+          map: null,
+          alphaMap: null,
+          rotation: 0,
+          sizeAttenuation: true,
+          fog: true,
+          opacity: 1,
+          transparent: false
+      },
 
-    LineBasicMaterial: {
-        color: 0xffffff,
-        linewidth: 1,
-        linecap: "round",
-        linejoin: "round",
-        opacity: 1,
-        transparent: false
-    },
+      LineBasicMaterial: {
+          color: 0xffffff,
+          linewidth: 1,
+          linecap: "round",
+          linejoin: "round",
+          opacity: 1,
+          transparent: false
+      },
 
-    LineDashedMaterial: {
-        color: 0xffffff,
-        linewidth: 1,
-        scale: 1,
-        dashSize: 3,
-        gapSize: 1,
-        opacity: 1,
-        transparent: false
-    },
+      LineDashedMaterial: {
+          color: 0xffffff,
+          linewidth: 1,
+          scale: 1,
+          dashSize: 3,
+          gapSize: 1,
+          opacity: 1,
+          transparent: false
+      },
 
-    ShadowMaterial: {
-        color: 0x000000,
-        fog: true,
-        opacity: 1,
-        transparent: true
-    },
+      ShadowMaterial: {
+          color: 0x000000,
+          fog: true,
+          opacity: 1,
+          transparent: true
+      },
 
-    ShaderMaterial: {
-        uniforms: {},
-        vertexShader: "",
-        fragmentShader: "",
-        linewidth: 1,
-        wireframe: false,
-        wireframeLinewidth: 1,
-        lights: false,
-        clipping: false,
-        fog: false,
-        opacity: 1,
-        transparent: false
-    },
+      ShaderMaterial: {
+          uniforms: {},
+          vertexShader: "",
+          fragmentShader: "",
+          linewidth: 1,
+          wireframe: false,
+          wireframeLinewidth: 1,
+          lights: false,
+          clipping: false,
+          fog: false,
+          opacity: 1,
+          transparent: false
+      },
 
-    RawShaderMaterial: {
-        uniforms: {},
-        vertexShader: "",
-        fragmentShader: "",
-        linewidth: 1,
-        wireframe: false,
-        wireframeLinewidth: 1,
-        lights: false,
-        clipping: false,
-        fog: false,
-        opacity: 1,
-        transparent: false
-    }
-};
+      RawShaderMaterial: {
+          uniforms: {},
+          vertexShader: "",
+          fragmentShader: "",
+          linewidth: 1,
+          wireframe: false,
+          wireframeLinewidth: 1,
+          lights: false,
+          clipping: false,
+          fog: false,
+          opacity: 1,
+          transparent: false
+      }
+  };
   const effects = {
 
       bloom: {
@@ -1706,133 +1728,133 @@ const materialDefaultProperties = {
       }
 
   };
-const changeableParameters = {
+  const changeableParameters = {
 
-    bloom: [
-        'strength',
-        'radius',
-        'threshold'
-    ],
+      bloom: [
+          'strength',
+          'radius',
+          'threshold'
+      ],
 
-    depthOfField: {
-        uniforms: [
-            'focus',
-            'aperture',
-            'maxblur'
-        ]
-    },
+      depthOfField: {
+          uniforms: [
+              'focus',
+              'aperture',
+              'maxblur'
+          ]
+      },
 
-    motionBlur: {
-        uniforms: [
-            'damp'
-        ]
-    },
+      motionBlur: {
+          uniforms: [
+              'damp'
+          ]
+      },
 
-    chromaticAberration: {
-        uniforms: [
-            'amount',
-            'angle'
-        ]
-    },
+      chromaticAberration: {
+          uniforms: [
+              'amount',
+              'angle'
+          ]
+      },
 
-    vignette: {
-        uniforms: [
-            'offset',
-            'darkness'
-        ]
-    },
+      vignette: {
+          uniforms: [
+              'offset',
+              'darkness'
+          ]
+      },
 
-    filmGrain: {
-        uniforms: [
-            'intensity',
-            'grayscale'
-        ]
-    },
+      filmGrain: {
+          uniforms: [
+              'intensity',
+              'grayscale'
+          ]
+      },
 
-    brightnessContrast: {
-        uniforms: [
-            'brightness',
-            'contrast'
-        ]
-    },
+      brightnessContrast: {
+          uniforms: [
+              'brightness',
+              'contrast'
+          ]
+      },
 
-    hueSaturation: {
-        uniforms: [
-            'hue',
-            'saturation'
-        ]
-    },
+      hueSaturation: {
+          uniforms: [
+              'hue',
+              'saturation'
+          ]
+      },
 
-    ssao: [
-        'kernelRadius',
-        'minDistance',
-        'maxDistance',
-        'output'
-    ],
+      ssao: [
+          'kernelRadius',
+          'minDistance',
+          'maxDistance',
+          'output'
+      ],
 
-    glitch: [
-        'goWild'
-    ],
+      glitch: [
+          'goWild'
+      ],
 
-    fxaa: {
-        uniforms: []
-    },
+      fxaa: {
+          uniforms: []
+      },
 
-    smaa: [],
+      smaa: [],
 
-    halftone: {
-        uniforms: [
-            'shape',
-            'radius',
-            'rotateR',
-            'rotateG',
-            'rotateB',
-            'scatter',
-            'blending',
-            'blendingMode',
-            'greyscale',
-            'disable'
-        ]
-    },
+      halftone: {
+          uniforms: [
+              'shape',
+              'radius',
+              'rotateR',
+              'rotateG',
+              'rotateB',
+              'scatter',
+              'blending',
+              'blendingMode',
+              'greyscale',
+              'disable'
+          ]
+      },
 
-    dotScreen: {
-        uniforms: [
-            'center',
-            'angle',
-            'scale'
-        ]
-    },
+      dotScreen: {
+          uniforms: [
+              'center',
+              'angle',
+              'scale'
+          ]
+      },
 
-    sepia: {
-        uniforms: [
-            'amount'
-        ]
-    },
+      sepia: {
+          uniforms: [
+              'amount'
+          ]
+      },
 
-    colorify: {
-        uniforms: [
-            'color'
-        ]
-    },
+      colorify: {
+          uniforms: [
+              'color'
+          ]
+      },
 
-    technicolor: {
-        uniforms: []
-    },
+      technicolor: {
+          uniforms: []
+      },
 
-    bleachBypass: {
-        uniforms: [
-            'opacity'
-        ]
-    },
+      bleachBypass: {
+          uniforms: [
+              'opacity'
+          ]
+      },
 
-    kaleido: {
-        uniforms: [
-            'sides',
-            'angle'
-        ]
-    }
+      kaleido: {
+          uniforms: [
+              'sides',
+              'angle'
+          ]
+      }
 
-};
+  };
   const addonTypes = {
   postprocessing: [
     'EffectComposer',
@@ -2330,6 +2352,7 @@ const changeableParameters = {
     }
     }
   }
+  settings.showHelpers && showHelpers.classList.add('beforeChecked');
 
   // html & Css & Animations
 
@@ -2342,7 +2365,127 @@ const changeableParameters = {
     removeAllActiveClass()
     addActiveClass(htmlLayer)
   }
+  function handleParam(effect,param,panel,uniform){
+    
+    let value = (uniform ? effect.uniforms[param].value :effect[param]) 
+    let row = createRow(param)
+    let keyElement = createKeyElement(param)
+    row.append(keyElement)
+    // console.log(typeof value);
+    
+    if(typeof value  === 'number'){
+        let parameter = createNumberInput(value)
 
+        parameter.addEventListener("mousedown",(e)=>{
+          initialMouseXPosition = e.clientX
+          initialMouseYPosition = e.clientY
+          
+          window.addEventListener("mousemove",parameterHandleMovement)
+          window.addEventListener('mouseup',(e)=>{
+            window.removeEventListener('mousemove',parameterHandleMovement)
+        })
+        })
+        parameter.addEventListener('input',(e)=>{          
+          if (uniform) {
+            effect.uniforms[param].value = +e.target.value
+          } else {
+            effect[param] = +e.target.value
+          }
+        })
+        function parameterHandleMovement(event){
+          let Xmulti = event.clientX - initialMouseXPosition 
+          let Ymulti = initialMouseYPosition - event.clientY
+          initialMouseXPosition = event.clientX 
+          initialMouseYPosition = event.clientY
+          numberInputValueControl(event,parameter,0.020, 0.000, 999999999,'',Xmulti,Ymulti)
+          if (uniform) {
+            effect.uniforms[param].value = +parameter.value
+          } else {
+            effect[param] = +parameter.value
+          }
+
+        }
+        row.append(parameter)
+    }else if(typeof value  === 'boolean'){
+      let boolen = createCheckBoxContainer(effect,param,'')
+      row.append(boolen)
+    }else if(typeof value === 'object'){      
+      if(value?.isVector2){
+        let x = createNumberInput(value.x)        
+        let y = createNumberInput(value.y)        
+        x.addEventListener('input',(e)=>{
+          if (uniform) {
+            effect.uniforms[param].value.x = +x.value
+          } else {
+            effect[param].x = +x.value
+          }
+
+        })
+        function xHandler(event) {
+          let Xmulti = event.clientX - initialMouseXPosition 
+          let Ymulti = initialMouseYPosition - event.clientY
+          initialMouseXPosition = event.clientX 
+          initialMouseYPosition = event.clientY
+          numberInputValueControl(event,x,0.0020, -99999 , 99999999,'',Xmulti,Ymulti)     
+          if (uniform) {
+            effect.uniforms[param].value.x = +x.value
+          } else {
+            effect[param].x = +x.value
+          }
+        }
+        x.addEventListener('mousedown',(event)=>{
+          initialMouseXPosition = event.clientX 
+          initialMouseYPosition = event.clientY
+          window.addEventListener("mousemove",xHandler)
+          window.addEventListener('mouseup',(e)=>{
+            window.removeEventListener('mousemove',xHandler)
+        })
+        })
+        if  (uniform) {
+          x.value = +effect.uniforms[param].value.x 
+        } else {
+            x.value = +effect[param].x 
+        }
+        y.addEventListener('input',(e)=>{
+          if (uniform) {
+            effect.uniforms[param].value.y = +y.value
+          } else {
+            effect[param].y = +y.value
+          }
+
+        })
+        function yHandler(event) {
+          let Xmulti = event.clientX - initialMouseXPosition 
+          let Ymulti = initialMouseYPosition - event.clientY
+          initialMouseXPosition = event.clientX 
+          initialMouseYPosition = event.clientY
+          numberInputValueControl(event,y,0.0020, -99999 , 99999999,'',Xmulti,Ymulti)     
+          if (uniform) {
+            effect.uniforms[param].value.y = +y.value
+          } else {
+            effect[param].y = +y.value
+          }
+        }
+        y.addEventListener('mousedown',(event)=>{
+          initialMouseXPosition = event.clientX 
+          initialMouseYPosition = event.clientY
+          window.addEventListener("mousemove",yHandler)
+          window.addEventListener('mouseup',(e)=>{
+            window.removeEventListener('mousemove',yHandler)
+        })
+        })
+        if  (uniform) {
+          y.value = +effect.uniforms[param].value.y
+        } else {
+            y.value = +effect[param].y
+        }
+
+         row.append(x,y)
+      }
+    }
+    panel.append(row)
+
+  }
   function addActiveClass(htmlLayer){
     htmlLayer.classList.add('layerActive')
   }
@@ -2693,39 +2836,6 @@ const changeableParameters = {
         renderer.setSize(window.innerWidth, window.innerHeight);
     });
   }
-  function createSceneSettings(){
-    Object.keys(sceneSetting).forEach((key)=>{
-      let row = createRow(key)
-      let keyElement = createKeyElement(key,'tabs title')
-      let containerDiv = document.createElement('div')
-      containerDiv.style.width = '150px'
-      containerDiv.style.display = 'flex'
-      containerDiv.style.gap = '8px'
-
-      let select = createSettingSelect()
-      Object.keys(sceneSetting[key].properties).forEach((optionName)=>{
-        let option = document.createElement('option')
-        option.innerText = optionName
-        option.value = optionName
-        select.append(option)
-      })
-
-      select.addEventListener('change',(event)=>{
-        sceneSetting[key].properties[event.target.value]()
-      })
-      containerDiv.appendChild(select)
-      row.append(keyElement,containerDiv)
-      sceneSettings.append(row)
-      sceneSetting[key].initialize(containerDiv)
-      
-    })
-
-  }
-  function createSettingSelect(){
-    let select = document.createElement('select')
-    select.className = 'settingSelect'
-    return select
-  }
   createSceneSettings()
   // Init 
 
@@ -2981,6 +3091,40 @@ const changeableParameters = {
   }
 
   // Create Functions Section
+
+  function createSceneSettings(){
+    Object.keys(sceneSetting).forEach((key)=>{
+      let row = createRow(key)
+      let keyElement = createKeyElement(key,'tabs title')
+      let containerDiv = document.createElement('div')
+      containerDiv.style.width = '150px'
+      containerDiv.style.display = 'flex'
+      containerDiv.style.gap = '8px'
+
+      let select = createSettingSelect()
+      Object.keys(sceneSetting[key].properties).forEach((optionName)=>{
+        let option = document.createElement('option')
+        option.innerText = optionName
+        option.value = optionName
+        select.append(option)
+      })
+
+      select.addEventListener('change',(event)=>{
+        sceneSetting[key].properties[event.target.value]()
+      })
+      containerDiv.appendChild(select)
+      row.append(keyElement,containerDiv)
+      sceneSettings.append(row)
+      sceneSetting[key].initialize(containerDiv)
+      
+    })
+
+  }
+  function createSettingSelect(){
+    let select = document.createElement('select')
+    select.className = 'settingSelect'
+    return select
+  }
   function createCustomButtonElement(text) {
     let button = document.createElement('button')
     button.className = "Row"
@@ -3483,127 +3627,6 @@ const changeableParameters = {
       changeableParameters[effect.name].forEach((param)=>handleParam(effect,param,panel))
     }
     panelContainer.appendChild(panel)
-  }
-  function handleParam(effect,param,panel,uniform){
-    
-    let value = (uniform ? effect.uniforms[param].value :effect[param]) 
-    let row = createRow(param)
-    let keyElement = createKeyElement(param)
-    row.append(keyElement)
-    // console.log(typeof value);
-    
-    if(typeof value  === 'number'){
-        let parameter = createNumberInput(value)
-
-        parameter.addEventListener("mousedown",(e)=>{
-          initialMouseXPosition = e.clientX
-          initialMouseYPosition = e.clientY
-          
-          window.addEventListener("mousemove",parameterHandleMovement)
-          window.addEventListener('mouseup',(e)=>{
-            window.removeEventListener('mousemove',parameterHandleMovement)
-        })
-        })
-        parameter.addEventListener('input',(e)=>{          
-          if (uniform) {
-            effect.uniforms[param].value = +e.target.value
-          } else {
-            effect[param] = +e.target.value
-          }
-        })
-        function parameterHandleMovement(event){
-          let Xmulti = event.clientX - initialMouseXPosition 
-          let Ymulti = initialMouseYPosition - event.clientY
-          initialMouseXPosition = event.clientX 
-          initialMouseYPosition = event.clientY
-          numberInputValueControl(event,parameter,0.020, 0.000, 999999999,'',Xmulti,Ymulti)
-          if (uniform) {
-            effect.uniforms[param].value = +parameter.value
-          } else {
-            effect[param] = +parameter.value
-          }
-
-        }
-        row.append(parameter)
-    }else if(typeof value  === 'boolean'){
-      let boolen = createCheckBoxContainer(effect,param,'')
-      row.append(boolen)
-    }else if(typeof value === 'object'){      
-      if(value?.isVector2){
-        let x = createNumberInput(value.x)        
-        let y = createNumberInput(value.y)        
-        x.addEventListener('input',(e)=>{
-          if (uniform) {
-            effect.uniforms[param].value.x = +x.value
-          } else {
-            effect[param].x = +x.value
-          }
-
-        })
-        function xHandler(event) {
-          let Xmulti = event.clientX - initialMouseXPosition 
-          let Ymulti = initialMouseYPosition - event.clientY
-          initialMouseXPosition = event.clientX 
-          initialMouseYPosition = event.clientY
-          numberInputValueControl(event,x,0.0020, -99999 , 99999999,'',Xmulti,Ymulti)     
-          if (uniform) {
-            effect.uniforms[param].value.x = +x.value
-          } else {
-            effect[param].x = +x.value
-          }
-        }
-        x.addEventListener('mousedown',(event)=>{
-          initialMouseXPosition = event.clientX 
-          initialMouseYPosition = event.clientY
-          window.addEventListener("mousemove",xHandler)
-          window.addEventListener('mouseup',(e)=>{
-            window.removeEventListener('mousemove',xHandler)
-        })
-        })
-        if  (uniform) {
-          x.value = +effect.uniforms[param].value.x 
-        } else {
-            x.value = +effect[param].x 
-        }
-        y.addEventListener('input',(e)=>{
-          if (uniform) {
-            effect.uniforms[param].value.y = +y.value
-          } else {
-            effect[param].y = +y.value
-          }
-
-        })
-        function yHandler(event) {
-          let Xmulti = event.clientX - initialMouseXPosition 
-          let Ymulti = initialMouseYPosition - event.clientY
-          initialMouseXPosition = event.clientX 
-          initialMouseYPosition = event.clientY
-          numberInputValueControl(event,y,0.0020, -99999 , 99999999,'',Xmulti,Ymulti)     
-          if (uniform) {
-            effect.uniforms[param].value.y = +y.value
-          } else {
-            effect[param].y = +y.value
-          }
-        }
-        y.addEventListener('mousedown',(event)=>{
-          initialMouseXPosition = event.clientX 
-          initialMouseYPosition = event.clientY
-          window.addEventListener("mousemove",yHandler)
-          window.addEventListener('mouseup',(e)=>{
-            window.removeEventListener('mousemove',yHandler)
-        })
-        })
-        if  (uniform) {
-          y.value = +effect.uniforms[param].value.y
-        } else {
-            y.value = +effect[param].y
-        }
-
-         row.append(x,y)
-      }
-    }
-    panel.append(row)
-
   }
   function createRow(key){
     let row = document.createElement('div')
@@ -4278,8 +4301,18 @@ animate()`
     }
     e.target.value = ''
   }
-
-
+  function enterFullScreen() {
+    fullscreen = true
+    panelEle.style.display = 'none'
+    document.getElementById('nav').style.display = 'none'
+    document.getElementById('middleNav').style.display = 'none'
+  }
+  function exitFullScreen() {
+    fullscreen = false
+    panelEle.style.display = 'flex'
+    document.getElementById('nav').style.display = 'block'
+    document.getElementById('middleNav').style.display = 'flex'    
+  }
   
   initializeCanvas(mainscene)
   async function initializeCanvas(mainscene){
@@ -4329,14 +4362,6 @@ animate()`
     const AxesHelper = new THREE.AxesHelper(3)
     const GridHelper = new THREE.GridHelper(30,40,0x565656,0x444444)
 
-    Grid.addEventListener("change",(e)=>{
-      window.localStorage.setItem('G',e.target.checked)
-      GridHelper.visible = e.target.checked
-    })
-    Axes.addEventListener("change",(e)=>{
-      window.localStorage.setItem('Ax',e.target.checked)
-      AxesHelper.visible = e.target.checked
-    })
     if(window.localStorage.getItem("Ax") != null){
       Axes.checked = (window.localStorage.getItem("Ax")== "false" ? false : true)
       AxesHelper.visible = (window.localStorage.getItem("Ax")== "false" ? false : true)
@@ -4387,64 +4412,8 @@ animate()`
     helper.name = "TransformControlsHelper";
     mainScene.add(helper);
     MainRealscene.add(selectionBox);
-    TC.addEventListener("dragging-changed", (event) => {
-      controls.enabled = !event.value;      
-      isDraggingTransformControls = event.value;
-    })
-    TC.addEventListener('mouseDown', () => {
-    isUsingTransformControls = true;
-    });
 
-    TC.addEventListener('mouseUp', () => {
-        isUsingTransformControls = false;
-    });
     let positionMapArr = ['x','y','z']
-    TC.addEventListener('change',(e)=>{
-      if(chosenLayer?.userData?.vertexVisual){
-        for (let i = 0; i < chosenLayer.userData.indexArray.length; i++) {      
-            chosenLayer.parent.geometry.attributes.position.setXYZ(chosenLayer.userData.indexArray[i],chosenLayer.position.x ,chosenLayer.position.y,chosenLayer.position.z)
-            chosenLayer.parent.geometry.attributes.position.needsUpdate = true;
-            chosenLayer.parent.geometry.computeVertexNormals()
-            chosenLayer.parent.geometry.attributes.normal.needsUpdate = true;
-          }
-
-        autoSaveUnlessChanged()
-      }
-      if(chosenLayer?.userData?.vertexNormalsHelper){
-        let ob = mainScene.getObjectByProperty('uuid', chosenLayer.userData.vertexNormalsHelper);
-        if(ob?.update)ob.update()
-      }
-      if((chosenLayer?.isLight || chosenLayer?.userData?.isTarget) && chosenLayer?.userData.object){    
-        let ob = mainScene.getObjectByProperty('uuid', chosenLayer.userData.object);
-        if(ob?.update)ob.update()
-      }
-    if(chosenLayer){
-      if(TC.mode == "translate"){
-          updateInfo()    
-          document.querySelectorAll('.position input').forEach((e,i)=>{
-            let positionValue = +chosenLayer.position[positionMapArr[i]]
-            if(!Number.isNaN(positionValue)){
-              e.value = (positionValue).toFixed(3)
-            }
-          })
-        }
-      if(TC.mode == "rotate"){document.querySelectorAll('.rotation input').forEach((e,i)=>{
-        let rotationValue = +chosenLayer.rotation[positionMapArr[i]]
-        if(!Number.isNaN(rotationValue)){
-          e.value = (+(rotationValue).toFixed(3) * 180 / Math.PI).toFixed(3)
-        }
-      })}
-      if(TC.mode == "scale"){
-        document.querySelectorAll('.scale input').forEach((e,i)=>{
-          let scaleValue = +chosenLayer.scale[positionMapArr[i]]
-          if(!Number.isNaN(scaleValue)){
-          e.value = (scaleValue).toFixed(3)
-        }})
-        }
-      }
-      selectionBox.update()
-
-    })
 
   
 
@@ -4618,8 +4587,82 @@ animate()`
       if(e.key.toLocaleLowerCase() == 's'){
         TC.setMode('scale')
       }
+      if(e.code == "KeyF"){
+        if(fullscreen){
+          exitFullScreen()
+        }else{
+          enterFullScreen()
+        }
+      }
     })
 
+    Grid.addEventListener("change",(e)=>{
+      window.localStorage.setItem('G',e.target.checked)
+      GridHelper.visible = e.target.checked
+    })
+
+    Axes.addEventListener("change",(e)=>{
+      window.localStorage.setItem('Ax',e.target.checked)
+      AxesHelper.visible = e.target.checked
+    })
+
+    TC.addEventListener("dragging-changed", (event) => {
+      controls.enabled = !event.value;      
+      isDraggingTransformControls = event.value;
+    })
+    TC.addEventListener('mouseDown', () => {
+    isUsingTransformControls = true;
+    });
+
+    TC.addEventListener('mouseUp', () => {
+        isUsingTransformControls = false;
+    });
+    TC.addEventListener('change',(e)=>{
+      if(chosenLayer?.userData?.vertexVisual){
+        for (let i = 0; i < chosenLayer.userData.indexArray.length; i++) {      
+            chosenLayer.parent.geometry.attributes.position.setXYZ(chosenLayer.userData.indexArray[i],chosenLayer.position.x ,chosenLayer.position.y,chosenLayer.position.z)
+            chosenLayer.parent.geometry.attributes.position.needsUpdate = true;
+            chosenLayer.parent.geometry.computeVertexNormals()
+            chosenLayer.parent.geometry.attributes.normal.needsUpdate = true;
+          }
+
+        autoSaveUnlessChanged()
+      }
+      if(chosenLayer?.userData?.vertexNormalsHelper){
+        let ob = mainScene.getObjectByProperty('uuid', chosenLayer.userData.vertexNormalsHelper);
+        if(ob?.update)ob.update()
+      }
+      if((chosenLayer?.isLight || chosenLayer?.userData?.isTarget) && chosenLayer?.userData.object){    
+        let ob = mainScene.getObjectByProperty('uuid', chosenLayer.userData.object);
+        if(ob?.update)ob.update()
+      }
+    if(chosenLayer){
+      if(TC.mode == "translate"){
+          updateInfo()    
+          document.querySelectorAll('.position input').forEach((e,i)=>{
+            let positionValue = +chosenLayer.position[positionMapArr[i]]
+            if(!Number.isNaN(positionValue)){
+              e.value = (positionValue).toFixed(3)
+            }
+          })
+        }
+      if(TC.mode == "rotate"){document.querySelectorAll('.rotation input').forEach((e,i)=>{
+        let rotationValue = +chosenLayer.rotation[positionMapArr[i]]
+        if(!Number.isNaN(rotationValue)){
+          e.value = (+(rotationValue).toFixed(3) * 180 / Math.PI).toFixed(3)
+        }
+      })}
+      if(TC.mode == "scale"){
+        document.querySelectorAll('.scale input').forEach((e,i)=>{
+          let scaleValue = +chosenLayer.scale[positionMapArr[i]]
+          if(!Number.isNaN(scaleValue)){
+          e.value = (scaleValue).toFixed(3)
+        }})
+        }
+      }
+      selectionBox.update()
+
+    })
     mainScene.addEventListener("childadded",updateLayers)
 
     appendLayer(mainScene,layerControl,'type scene',false,true)
@@ -4961,7 +5004,6 @@ composer.addPass( outputPass );
   function isInsideCanvas(mouseX){
     return document.getElementById('optionMenu').getBoundingClientRect().x > mouseX
   }
-    console.log(mainScene);
 
   function disposeEverything() {
     mainComposer = null

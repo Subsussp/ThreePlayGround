@@ -98,6 +98,15 @@ path {
     display: inline-block;
     width: 16px;
 }
+#showHelpers::before{
+    content: ' ';
+    font-size: 12px;
+    display: inline-block;
+    width: 16px;
+}
+#showHelpers.beforeChecked::before{
+    content: '✔'!important;
+}
 #vertexEditing.beforeChecked::before{
     content: '✔'!important;
 }
@@ -513,6 +522,10 @@ textarea {
 }
 .submenu::after {
     content: '⏵';
+    float: right;
+}
+.subchar::after {
+    content: 'F';
     float: right;
 }
 #language-jsContain {
