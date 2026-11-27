@@ -3050,8 +3050,10 @@ async function createEditor(mainscene,initialization,rawObject){
       else if(key == 'wireframe'){
         select.addEventListener('change',(event)=>{
           settings.wireframe = event.target.value === "true"
+          
           mainScene.traverse((object)=>{
-              if (!object.material || object?.type.includes("Grid") || object?.type.includes("Axes") || object?.name !== 'TransformControlsHelper') return;
+            if (!object.material || object?.type.includes("Grid") || object?.type.includes("Axes") || object?.name == 'TransformControlsHelper') return;
+              
               if (Array.isArray(object.material)) {
                   object.material.forEach((material) => {
                       material.wireframe = settings.wireframe;
