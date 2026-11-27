@@ -213,8 +213,9 @@ async function createEditor(mainscene,initialization,rawObject){
   Photo.addEventListener('change', (event) => {
     const file = event.target.files[0];
     if (!file) return;
-    const url = URL.createObjectURL(file);
+    const url = URL.createObjectURL(file);    
     functionAfterPhotoUpload(url)
+    event.target.value = '';
 })
   codecont.addEventListener('mouseover',(e)=>out = false)
   codecont.addEventListener('mouseout',(e)=>out = true)
@@ -2161,6 +2162,8 @@ async function createEditor(mainscene,initialization,rawObject){
           Photo.click()
           functionAfterPhotoUpload = (url)=>{
             const loader = new THREE.TextureLoader();
+            sceneSetting.background.texture = null
+            MainRealscene.background = null;
             loader.load(url, (texture) => {
               sceneSetting.background.texture = texture
               MainRealscene.background = texture;
@@ -2222,6 +2225,8 @@ async function createEditor(mainscene,initialization,rawObject){
             const loader = new THREE.TextureLoader();
             loader.load(url, (texture) => {
               texture.mapping = THREE.EquirectangularReflectionMapping;
+              sceneSetting.environment.equirect = null
+              MainRealscene.environment = null;
               sceneSetting.environment.equirect = texture
               MainRealscene.environment = texture;
               URL.revokeObjectURL(url);
