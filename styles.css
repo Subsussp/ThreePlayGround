@@ -248,6 +248,7 @@ input.Number::selection {
     margin-bottom: 10px;
 }
 
+
 #objectPanel,
 #geometryPanel,
 #materialPanel,
@@ -370,6 +371,9 @@ input.Number::selection {
     background: var(--main);
     color: var(--accent);
     user-select: none;
+}
+.effect.active{
+    background: #08f!important;
 }
 .handle{
     cursor: grab;

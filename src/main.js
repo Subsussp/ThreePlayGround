@@ -1703,6 +1703,58 @@ const materialDefaultProperties = {
       }
 
   };
+  const changeableParameters = {
+
+    bloom: [
+        'strength',
+        'radius',
+        'threshold'
+    ],
+
+    depthOfField: 'uniform',
+
+    motionBlur: 'uniform',
+
+    chromaticAberration: 'uniform',
+
+    vignette: 'uniform',
+
+    filmGrain: 'uniform',
+
+    brightnessContrast: 'uniform',
+
+    hueSaturation: 'uniform',
+
+    ssao: [
+        'kernelRadius',
+        'minDistance',
+        'maxDistance',
+        'output'
+    ],
+
+    glitch: [
+        'goWild'
+    ],
+
+    fxaa: 'uniform',
+
+    smaa: [],
+
+    halftone: 'uniform',
+
+    dotScreen: 'uniform',
+
+    sepia: 'uniform',
+
+    colorify: 'uniform',
+
+    technicolor: [],
+
+    bleachBypass: 'uniform',
+
+    kaleido: 'uniform'
+
+};
   const addonTypes = {
   postprocessing: [
     'EffectComposer',
@@ -2637,11 +2689,7 @@ const materialDefaultProperties = {
         let effectStack = document.createElement('div')
         effectStack.id = 'effectsPanel'
 
-        if((rawObject?.effectsNames?.length ?? 0 > 0)){
-          handleEffects(rawObject.effectsNames)
-        }else{
-          handleEffects(effectsNames)
-        }
+
 
         new Sortable(effectStack, {
           animation: 150,
@@ -2668,26 +2716,37 @@ const materialDefaultProperties = {
     }
 }
       function handleEffects(sceneEffect) {
-        sceneEffect.forEach((effectName)=>{
+        sceneEffect.forEach((effectName,i)=>{
             let effect = document.createElement('div')
             let effectSpan = document.createElement('span')
             effect.className = 'effect'
             effectSpan.innerHTML = effectName
             effectSpan.dataset.effect = effectName
             effect.innerHTML = `<i class="far fa-arrows-alt handle"></i>` + effectSpan.outerHTML
+            effectStack.append(effect)
+            if(i ==0){
+              activeEffect(effect,effectName)
+            }
             effect.addEventListener('click',(e)=>{
-              console.log(sceneEffects)
-              panelContainer.querySelector('#effectPanel')?.remove()
-              chosenEffect = sceneEffects.find((effect)=>effect.name == effectName)
-              
-              createEffectPanel(chosenEffect,panelContainer)
+              activeEffect(effect,effectName)
               // console.log(sceneEffect);
               // chosenEffect = effect
             })
-            effectStack.append(effect)
           })
       }
+      function activeEffect(effect,effectName) {
+          panelContainer.querySelector('#effectPanel')?.remove()
+          panelContainer.querySelectorAll('.effect.active').forEach((element)=>element.classList.remove('active'))
+          chosenEffect = sceneEffects.find((effect)=>effect.name == effectName)
+          effect.classList.add('active') 
+          createEffectPanel(chosenEffect,panelContainer)
+      }
       panelContainer.appendChild(effectStack)
+      if((rawObject?.effectsNames?.length ?? 0 > 0)){
+          handleEffects(rawObject.effectsNames)
+        }else{
+          handleEffects(effectsNames)
+        }
       }
       objectContainer.innerHTML = ""
       objectContainer.appendChild(meshComponentContainer)
@@ -3321,16 +3380,71 @@ const materialDefaultProperties = {
     let keyElement = createKeyElement('type')
     let displayedName = createCustomText(effect.name)
     displayedName.style.color = 'white'
-    console.log( Object.keys(effect));
-    
-    if(effect.uniforms){ 
-      Object.keys(effect.uniforms).forEach((key,i)=>{
-        console.log(key)
-      })
-    }
     row.append(keyElement,displayedName)
     panel.append(row)
+
+    if(effect.uniforms){ 
+      Object.keys(effect.uniforms).forEach((key,i)=>{
+        handleParam(effect.uniforms,key,panel,true)
+      })
+    }else{
+      changeableParameters[effect.name].forEach((param)=>handleParam(effect,param,panel))
+    }
     panelContainer.appendChild(panel)
+  }
+  function handleParam(effect,param,panel,uniform){
+    let value = (uniform ? effect[param].value :effect[param]) 
+    console.log(value )
+    let row = createRow(param)
+    let keyElement = createKeyElement(param)
+    row.append(keyElement)
+      if(typeof value  === 'number'){
+        let parameter = createNumberInput(value)
+
+        parameter.addEventListener("mousedown",(e)=>{
+          initialMouseXPosition = e.clientX
+          initialMouseYPosition = e.clientY
+          
+          window.addEventListener("mousemove",parameterHandleMovement)
+          window.addEventListener('mouseup',(e)=>{
+            window.removeEventListener('mousemove',parameterHandleMovement)
+        })
+        })
+        parameter.addEventListener('input',(e)=>{          
+          MainRealscene.fog.near = +(e.target.value)
+        })
+        function parameterHandleMovement(event){
+          let Xmulti = event.clientX - initialMouseXPosition 
+          let Ymulti = initialMouseYPosition - event.clientY
+          initialMouseXPosition = event.clientX 
+          initialMouseYPosition = event.clientY
+          numberInputValueControl(event,parameter,0.020, 0.000, 999999999,'',Xmulti,Ymulti)
+          MainRealscene.fog.near = +parameter.value
+        }
+        row.append(parameter)
+        panel.append(row)
+
+      }else if(value?.isTexture){
+        let square = document.createElement('div')
+        square.style.width = '30px'
+        square.style.height = '20px'
+        square.style.cursor = 'pointer'
+        square.style.backgroundColor = 'white'
+        square.addEventListener('click',(event)=>{
+          Photo.click()
+          functionAfterPhotoUpload = (url)=>{
+            const loader = new THREE.TextureLoader();
+            loader.load(url, (texture) => {
+             effect[param].value = texture;
+             effect.needsUpdate = true;              
+              URL.revokeObjectURL(url);
+            });
+          }
+
+        })
+        row.append(square)
+        panel.append(row)
+      }
   }
   function createRow(key){
     let row = document.createElement('div')
