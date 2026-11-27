@@ -22,10 +22,19 @@ You can simply visit the website :)
 [![Click Here](https://img.shields.io/badge/Click%20Here-blue?style=for-the-badge&logo=vercel)](https://subsussp.github.io/ThreePlayGround/)
  
 # Shortcuts
+
+`⬆` To select the next layer
+
+`⬇` To select the previous layer
+
 `F` To enter full screen
+
 `T` To translate using the transform controls
+
 `R` To rotate using the transform controls
+
 `S` To scale using the transform controls
+
 `Backspace` To delete the selected layer
 
 # Inspiration
