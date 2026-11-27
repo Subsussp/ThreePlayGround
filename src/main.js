@@ -4557,8 +4557,7 @@ animate()`
     })
 
     window.addEventListener('keydown',(e)=>{
-      console.log(chosenLayer)
-
+      
       if(e.code == "Backspace"){
         if(chosenLayer && chosenLayer.uuid !== mainScene.uuid && chosenLayer.uuid !== mainCamera.uuid ){
           TC.detach()
@@ -4592,6 +4591,42 @@ animate()`
       }
       if(e.key.toLocaleLowerCase() == 's'){
         TC.setMode('scale')
+      }
+      if(e.code =="ArrowUp"){
+        if(chosenLayer){
+          let element =  layerControl.querySelector(`[data-uuid="${chosenLayer.uuid}"]`)
+          let previousUuid ;      
+          if(element?.parentElement?.previousElementSibling?.classList.contains('layer') && !element.previousElementSibling ){
+            previousUuid = element.parentElement.previousElementSibling?.dataset?.uuid    
+          }else{
+            previousUuid = element.previousElementSibling?.dataset?.uuid    
+          }     
+          if(previousUuid){
+            let previousObject = MainRealscene.getObjectByProperty('uuid',previousUuid)          
+            chosenLayer = previousObject
+            SelectLayerVisual()
+          }
+          mainInit('main')
+
+        }
+      }
+      if(e.code =="ArrowDown"){
+        if(chosenLayer){
+          let element =  layerControl.querySelector(`[data-uuid="${chosenLayer.uuid}"]`)
+          let nextUuid ;      
+          if(element.nextElementSibling == layerContainer){
+            nextUuid = element.nextElementSibling.firstElementChild?.dataset?.uuid    
+          }else{
+            nextUuid = element.nextElementSibling?.dataset?.uuid    
+          }
+          if(nextUuid){
+            let nextObject = MainRealscene.getObjectByProperty('uuid',nextUuid)          
+            chosenLayer = nextObject
+            SelectLayerVisual()
+          }
+          mainInit('main')
+
+        }
       }
       if(e.code == "KeyF"){
         if(fullscreen){
