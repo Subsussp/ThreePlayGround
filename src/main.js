@@ -2071,6 +2071,9 @@ const changeableParameters = {
   const customPresets = {
     sprite: {
      mesh: new THREE.Sprite( spmaterial.clone() ),
+    },
+    statue: {
+      mesh: statue 
     }
   }
 
@@ -2498,6 +2501,7 @@ const changeableParameters = {
               obj.position.set(0, -1, 0);
               obj.scale.set(100, 100, 1)
             }
+
           }
             mainScene.add(obj)
             settings.openPanelOnChange && mainInit()
@@ -2621,8 +2625,14 @@ const changeableParameters = {
         camera.position.set(100, .3,180);
           mesh = customPresets[prototypes[i].dataset.TE].mesh.clone()
           mesh.position.set(100, -1, 0);
-          mesh.scale.set(100, 100, 1)
+          if(prototypes[i].dataset.TE === "statue"){
+            let dirc = new THREE.DirectionalLight()
+            scene.add(dirc)
+          }else{
+            mesh.scale.set(100, 100, 1)
+          }
         }
+
         scene.add(mesh);
         scene.background = new THREE.Color('black')
         previews.push({
@@ -2830,8 +2840,6 @@ const changeableParameters = {
 
     }else{
       objectContainer.innerHTML = ""      
-      chosenLayer = mainScene
-      mainInit()
     }
   }
   function geometryInit(){
