@@ -218,6 +218,8 @@ document.querySelectorAll('.export').forEach((e)=>{
   e.addEventListener('mouseup',async (element)=>{
     element.stopPropagation()
     let exportFileExtention = element.target.innerText
+
+    
     if(exportFileExtention.toLowerCase() == 'drc'){
       const { DRACOExporter } = await import( 'three/addons/exporters/DRACOExporter.js' );
       let exporter = new DRACOExporter()
@@ -229,11 +231,12 @@ document.querySelectorAll('.export').forEach((e)=>{
         quantization: [ 16, 8, 8, 8, 8 ],
         exportUvs: true,
         exportNormals: true,
-        exportColor: chosenLayer.geometry.hasAttribute( 'color' )
+        exportColor: chosenLayer?.geometry?.hasAttribute( 'color' )
     };
+    
       let data = await exporter.parseAsync(chosenLayer,options);
       saveBuffer(data, 'model.drc')
-    }else if(exportFileExtention.toLowerCase() == 'gltf' || exportFileExtention.toLowerCase() == 'gltf' ){
+    }else if(exportFileExtention.toLowerCase() == 'glb' || exportFileExtention.toLowerCase() == 'gltf' ){
       const { GLTFExporter } = await import( 'three/addons/exporters/GLTFExporter.js' );
       let exporter = new GLTFExporter();
       const copyOfChildren = mainScene.children.filter((child) => {
@@ -2500,6 +2503,10 @@ const changeableParameters = {
             if(objects[i] == 'sprite'){
               obj.position.set(0, -1, 0);
               obj.scale.set(100, 100, 1)
+            }
+            if(objects[i] == 'statue'){
+              obj.scale.set(0.1, 0.1, 0.1)
+
             }
 
           }
