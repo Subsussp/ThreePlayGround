@@ -23,10 +23,6 @@ You can simply visit the website :)
  
 # Shortcuts
 
-`⬆` To select the next layer
-
-`⬇` To select the previous layer
-
 `F` To enter full screen
 
 `T` To translate using the transform controls
@@ -34,6 +30,10 @@ You can simply visit the website :)
 `R` To rotate using the transform controls
 
 `S` To scale using the transform controls
+
+`⬆` To select the next layer
+
+`⬇` To select the previous layer
 
 `Backspace` To delete the selected layer
 
