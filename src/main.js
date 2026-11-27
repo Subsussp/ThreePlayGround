@@ -22,14 +22,14 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { BloomPass } from 'three/addons/postprocessing/BloomPass.js';
+// import { BloomPass } from 'three/addons/postprocessing/BloomPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { AfterimagePass } from 'three/addons/postprocessing/AfterimagePass.js';
 import { FilmPass } from 'three/addons/postprocessing/FilmPass.js';
 import { SSAOPass } from 'three/addons/postprocessing/SSAOPass.js';
-import { SAOPass } from 'three/addons/postprocessing/SAOPass.js';
+// import { SAOPass } from 'three/addons/postprocessing/SAOPass.js';
 import { GlitchPass } from 'three/addons/postprocessing/GlitchPass.js';
-import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js';
+// import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { HalftonePass } from 'three/addons/postprocessing/HalftonePass.js';
 import { FXAAPass } from 'three/addons/postprocessing/FXAAPass.js';
@@ -38,16 +38,16 @@ import { RGBShiftShader } from 'three/addons/shaders/RGBShiftShader.js';
 import { VignetteShader } from 'three/addons/shaders/VignetteShader.js';
 import { BrightnessContrastShader } from 'three/addons/shaders/BrightnessContrastShader.js';
 import { HueSaturationShader } from 'three/addons/shaders/HueSaturationShader.js';
-import { SobelOperatorShader } from 'three/addons/shaders/SobelOperatorShader.js';
+// import { SobelOperatorShader } from 'three/addons/shaders/SobelOperatorShader.js';
 import { DotScreenShader } from 'three/addons/shaders/DotScreenShader.js';
 import { SepiaShader } from 'three/addons/shaders/SepiaShader.js';
 import { ColorifyShader } from 'three/addons/shaders/ColorifyShader.js';
 import { TechnicolorShader } from 'three/addons/shaders/TechnicolorShader.js';
 import { BleachBypassShader } from 'three/addons/shaders/BleachBypassShader.js';
 import { KaleidoShader } from 'three/addons/shaders/KaleidoShader.js';
-import { FreiChenShader } from 'three/addons/shaders/FreiChenShader.js';
-import { ColorCorrectionShader } from 'three/addons/shaders/ColorCorrectionShader.js';
-import { GammaCorrectionShader } from 'three/addons/shaders/GammaCorrectionShader.js';
+// import { FreiChenShader } from 'three/addons/shaders/FreiChenShader.js';
+// import { ColorCorrectionShader } from 'three/addons/shaders/ColorCorrectionShader.js';
+// import { GammaCorrectionShader } from 'three/addons/shaders/GammaCorrectionShader.js';
 import { VertexNormalsHelper } from 'three/addons/helpers/VertexNormalsHelper.js';
 import Sortable from "sortablejs";
 
@@ -2829,7 +2829,9 @@ const changeableParameters = {
       label.click()
 
     }else{
-      objectContainer.innerHTML = ""
+      objectContainer.innerHTML = ""      
+      chosenLayer = mainScene
+      mainInit()
     }
   }
   function geometryInit(){
