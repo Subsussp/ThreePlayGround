@@ -4881,6 +4881,8 @@ composer.addPass( outputPass );
   function isInsideCanvas(mouseX){
     return document.getElementById('optionMenu').getBoundingClientRect().x > mouseX
   }
+    console.log(mainScene);
+
   function disposeEverything() {
     mainComposer = null
     effectsNames = []
@@ -4889,15 +4891,27 @@ composer.addPass( outputPass );
     document.getElementById('panelContainer') && document.getElementById('panelContainer').remove()
     hideTransformAndSelectionBox()  
     if(TC)TC.detach();
-    mainScene.traverse((child)=>{
-      if(child == mainScene || child?.isTransformControlsRoot) return
-      let layer = layerContainer.querySelector(`[data-uuid="${child.uuid}"]`)
-      if(layer)layer.remove()
-      childrenToRemove.push(child)
-    })
+    function traverseScene(object) {
+
+    if (object.isTransformControlsRoot) return;
+
+    let layer = layerContainer.querySelector(`[data-uuid="${object.uuid}"]`);
+    if (layer) layer.remove();
+
+    childrenToRemove.push(object);
+
+    for (const child of [...object.children]) {
+        traverseScene(child);
+    }
+}
+
+for (const child of [...mainScene.children]) {
+    traverseScene(child);
+}
     for (const childToRemove of childrenToRemove){
       childToRemove.removeFromParent()
     }
+    console.log(mainScene);
     
   
   }
