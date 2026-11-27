@@ -182,6 +182,7 @@ async function createEditor(mainscene,initialization,rawObject){
   let vertexEdit = document.getElementById('vertexEditing');
   let showHelpers = document.getElementById('showHelpers');
   let fullScreen = document.getElementById('fullScreen');
+  let save = document.getElementById('save');
   let out = false
 
   let copyTimeout;
@@ -280,6 +281,9 @@ async function createEditor(mainscene,initialization,rawObject){
   })
 
   fullScreen.addEventListener('click',(e)=>enterFullScreen())
+  save.addEventListener('click',(e)=>{
+    saveSceneState()
+  })
   // delete the loaderMap after you finish
   let loaderMap = {
     glb: 'GLTFLoader',
