@@ -4512,10 +4512,11 @@ animate()`
           let chosenHtmlLayer = layerContainer.querySelectorAll(`[data-uuid="${chosenLayer.uuid}"]`)
           chosenHtmlLayer.forEach((layer)=>layer.remove())
           if(chosenLayer?.isLight){
-            chosenLayer.userData?.object && (mainScene.getObjectByProperty('uuid', chosenLayer.userData.object)).removeFromParent()
+            chosenLayer.userData?.object && (mainScene.getObjectByProperty('uuid', chosenLayer.userData.object))?.removeFromParent()
+            
             if(chosenLayer.target && !chosenLayer.userData.isTargetRemoved){
-              layerContainer.querySelector(`[data-uuid="${chosenLayer.target}"]`).remove()
-              (mainScene.getObjectByProperty('uuid', chosenLayer.target)).removeFromParent()
+              layerContainer.querySelector(`[data-uuid="${chosenLayer.target.uuid}"]`).remove()
+              mainScene.getObjectByProperty('uuid', chosenLayer.target.uuid)?.removeFromParent()
             }
           }
           if(chosenLayer?.userData.isTarget){
@@ -4893,21 +4894,21 @@ composer.addPass( outputPass );
     if(TC)TC.detach();
     function traverseScene(object) {
 
-    if (object.isTransformControlsRoot) return;
+      if (object.isTransformControlsRoot) return;
 
-    let layer = layerContainer.querySelector(`[data-uuid="${object.uuid}"]`);
-    if (layer) layer.remove();
+      let layer = layerContainer.querySelector(`[data-uuid="${object.uuid}"]`);
+      if (layer) layer.remove();
 
-    childrenToRemove.push(object);
+      childrenToRemove.push(object);
 
-    for (const child of [...object.children]) {
+      for (const child of [...object.children]) {
+          traverseScene(child);
+      }
+  }
+
+    for (const child of [...mainScene.children]) {
         traverseScene(child);
     }
-}
-
-for (const child of [...mainScene.children]) {
-    traverseScene(child);
-}
     for (const childToRemove of childrenToRemove){
       childToRemove.removeFromParent()
     }
