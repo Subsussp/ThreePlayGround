@@ -1703,7 +1703,7 @@ const materialDefaultProperties = {
       }
 
   };
-  const changeableParameters = {
+const changeableParameters = {
 
     bloom: [
         'strength',
@@ -1711,19 +1711,54 @@ const materialDefaultProperties = {
         'threshold'
     ],
 
-    depthOfField: 'uniform',
+    depthOfField: {
+        uniforms: [
+            'focus',
+            'aperture',
+            'maxblur'
+        ]
+    },
 
-    motionBlur: 'uniform',
+    motionBlur: {
+        uniforms: [
+            'damp'
+        ]
+    },
 
-    chromaticAberration: 'uniform',
+    chromaticAberration: {
+        uniforms: [
+            'amount',
+            'angle'
+        ]
+    },
 
-    vignette: 'uniform',
+    vignette: {
+        uniforms: [
+            'offset',
+            'darkness'
+        ]
+    },
 
-    filmGrain: 'uniform',
+    filmGrain: {
+        uniforms: [
+            'intensity',
+            'grayscale'
+        ]
+    },
 
-    brightnessContrast: 'uniform',
+    brightnessContrast: {
+        uniforms: [
+            'brightness',
+            'contrast'
+        ]
+    },
 
-    hueSaturation: 'uniform',
+    hueSaturation: {
+        uniforms: [
+            'hue',
+            'saturation'
+        ]
+    },
 
     ssao: [
         'kernelRadius',
@@ -1736,23 +1771,63 @@ const materialDefaultProperties = {
         'goWild'
     ],
 
-    fxaa: 'uniform',
+    fxaa: {
+        uniforms: []
+    },
 
     smaa: [],
 
-    halftone: 'uniform',
+    halftone: {
+        uniforms: [
+            'shape',
+            'radius',
+            'rotateR',
+            'rotateG',
+            'rotateB',
+            'scatter',
+            'blending',
+            'blendingMode',
+            'greyscale',
+            'disable'
+        ]
+    },
 
-    dotScreen: 'uniform',
+    dotScreen: {
+        uniforms: [
+            'center',
+            'angle',
+            'scale'
+        ]
+    },
 
-    sepia: 'uniform',
+    sepia: {
+        uniforms: [
+            'amount'
+        ]
+    },
 
-    colorify: 'uniform',
+    colorify: {
+        uniforms: [
+            'color'
+        ]
+    },
 
-    technicolor: [],
+    technicolor: {
+        uniforms: []
+    },
 
-    bleachBypass: 'uniform',
+    bleachBypass: {
+        uniforms: [
+            'opacity'
+        ]
+    },
 
-    kaleido: 'uniform'
+    kaleido: {
+        uniforms: [
+            'sides',
+            'angle'
+        ]
+    }
 
 };
   const addonTypes = {
@@ -2724,22 +2799,19 @@ const materialDefaultProperties = {
             effectSpan.dataset.effect = effectName
             effect.innerHTML = `<i class="far fa-arrows-alt handle"></i>` + effectSpan.outerHTML
             effectStack.append(effect)
-            if(i ==0){
-              activeEffect(effect,effectName)
-            }
             effect.addEventListener('click',(e)=>{
               activeEffect(effect,effectName)
-              // console.log(sceneEffect);
-              // chosenEffect = effect
+
             })
           })
+
       }
       function activeEffect(effect,effectName) {
           panelContainer.querySelector('#effectPanel')?.remove()
           panelContainer.querySelectorAll('.effect.active').forEach((element)=>element.classList.remove('active'))
           chosenEffect = sceneEffects.find((effect)=>effect.name == effectName)
           effect.classList.add('active') 
-          createEffectPanel(chosenEffect,panelContainer)
+          createEffectPanel(chosenEffect,effectStack)
       }
       panelContainer.appendChild(effectStack)
       if((rawObject?.effectsNames?.length ?? 0 > 0)){
@@ -3382,10 +3454,10 @@ const materialDefaultProperties = {
     displayedName.style.color = 'white'
     row.append(keyElement,displayedName)
     panel.append(row)
-
-    if(effect.uniforms){ 
-      Object.keys(effect.uniforms).forEach((key,i)=>{
-        handleParam(effect.uniforms,key,panel,true)
+    
+    if(changeableParameters[effect.name].uniforms){ 
+      changeableParameters[effect.name].uniforms.forEach((key,i)=>{
+        handleParam(effect,key,panel,true)
       })
     }else{
       changeableParameters[effect.name].forEach((param)=>handleParam(effect,param,panel))
@@ -3393,8 +3465,8 @@ const materialDefaultProperties = {
     panelContainer.appendChild(panel)
   }
   function handleParam(effect,param,panel,uniform){
-    let value = (uniform ? effect[param].value :effect[param]) 
-    console.log(value )
+    
+    let value = (uniform ? effect.uniforms[param].value :effect[param]) 
     let row = createRow(param)
     let keyElement = createKeyElement(param)
     row.append(keyElement)
@@ -3411,7 +3483,11 @@ const materialDefaultProperties = {
         })
         })
         parameter.addEventListener('input',(e)=>{          
-          MainRealscene.fog.near = +(e.target.value)
+          if (uniform) {
+            effect.uniforms[param].value = +e.target.value
+          } else {
+            effect[param] = +e.target.value
+          }
         })
         function parameterHandleMovement(event){
           let Xmulti = event.clientX - initialMouseXPosition 
@@ -3419,7 +3495,12 @@ const materialDefaultProperties = {
           initialMouseXPosition = event.clientX 
           initialMouseYPosition = event.clientY
           numberInputValueControl(event,parameter,0.020, 0.000, 999999999,'',Xmulti,Ymulti)
-          MainRealscene.fog.near = +parameter.value
+          if (uniform) {
+            effect.uniforms[param].value = +parameter.value
+          } else {
+            effect[param] = +parameter.value
+          }
+
         }
         row.append(parameter)
         panel.append(row)
@@ -3435,7 +3516,7 @@ const materialDefaultProperties = {
           functionAfterPhotoUpload = (url)=>{
             const loader = new THREE.TextureLoader();
             loader.load(url, (texture) => {
-             effect[param].value = texture;
+             effect.uniforms[param].value = texture;
              effect.needsUpdate = true;              
               URL.revokeObjectURL(url);
             });
@@ -3606,7 +3687,7 @@ const materialDefaultProperties = {
     saveSceneState()
   }
   function SelectLayerVisual(){
-    let htmlLayer = layerContainer.querySelector(`[data-uuid="${chosenLayer.uuid}"]`)
+    let htmlLayer = layerControl.querySelector(`[data-uuid="${chosenLayer.uuid}"]`)
     htmlLayer && handleActivation(htmlLayer)
   }
   function handleTranformControlsAndBoxHelper(obj){
