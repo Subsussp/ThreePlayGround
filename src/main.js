@@ -5128,14 +5128,14 @@ composer.addPass( outputPass );
         layers.push(layerControl.querySelector(`[data-uuid="${uuid}"]`))
       })
       let condition = layers.every((e,i)=>{
-        if(i < layers.length - 1){
+        if(i < (layers.length - 1)){
           return e.parentElement === layers[i + 1].parentElement
         }else{
           return true
         }
       })
       if(condition){
-        
+
       }
       contextMenu.style.display = 'none';
     })
