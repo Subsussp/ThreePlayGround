@@ -161,6 +161,7 @@ async function createEditor(mainscene,initialization,rawObject){
   let timeOutHandle;
   let fileName;
   let functionAfterPhotoUpload;
+  let MultipleSelectedLayers = [];
   let effectsNames = [];
   let sceneEffects = [];
   let chosenLayer;
@@ -4226,7 +4227,7 @@ animate()`
     layer.setAttribute('data-uuid',object.uuid)
     layer.innerHTML = `
       ${opener ? `<span class="opener"></span>` : ""}
-      <span class="${object.children.length > 0 ? 'yes' : markC}"></span>
+      <span class="${(object.children.length > 0 &&!fixed) ?  'yes' : markC}"></span>
       <span id="LayerName">${object?.userData?.name ? object.userData.name : object.name ? object.name : object.type}</span>
       ${object?.geometry !== undefined ? '<span class="type geometry"></span>' : ''}
       ${object?.material !== undefined ? '<span class="type material"></span>' : ''}
@@ -5068,7 +5069,12 @@ composer.addPass( outputPass );
       firstMouseDown = true
       mouseIsDown= false})
     layerContainer.querySelectorAll('.yes').forEach((element)=>{    
-      element.addEventListener('click',(e)=>{        
+      element.addEventListener('click',(e)=>{      
+        if(element.classList.contains('yeye')){
+          (element.parentElement.nextElementSibling).style.display = "block"
+        }else{
+          (element.parentElement.nextElementSibling).style.display = "none"
+        }
         element.classList.toggle('yeye')
       })
   })
