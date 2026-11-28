@@ -5115,6 +5115,7 @@ composer.addPass( outputPass );
     layerControl.addEventListener('contextmenu', (e) => {
       e.preventDefault();
     contextMenu.style.display = 'block';
+    document.querySelector('#ungroupLayers').style.display = chosenLayer.children.length > 1 ? "block": "none"
     document.querySelector('#groupLayers').style.display = MultipleSelectedLayers.length > 1 ? "block": "none"
      const rect = contextMenu.getBoundingClientRect();
 
@@ -5133,8 +5134,13 @@ composer.addPass( outputPass );
     })
     layerControl.addEventListener('click',(e)=>{
         if(!holdingAlt){
-          MultipleSelectedLayers =[chosenLayer]
-          MultipleSelectedLayersUuids =[chosenLayer.uuid]
+          if(chosenLayer){
+            MultipleSelectedLayers =[chosenLayer]
+            MultipleSelectedLayersUuids =[chosenLayer.uuid]
+          }else{
+            MultipleSelectedLayers =[]
+            MultipleSelectedLayersUuids =[]  
+          }
           SelectLayerVisual()
         }
     })
@@ -5180,6 +5186,33 @@ composer.addPass( outputPass );
         
       }
       contextMenu.style.display = 'none';
+    })
+    document.querySelector('#ungroupLayers').addEventListener('click',(e)=>{
+      if(!chosenLayer?.parent) return;
+      let group = chosenLayer;
+      let parent = group.parent;
+      let chosenHtmlLayer = layerContainer.querySelectorAll(`[data-uuid="${chosenLayer.uuid}"]`);
+      let firstArg = chosenHtmlLayer[0];
+      [...group.children].forEach(child => {
+          parent.attach(child);
+      });      
+      
+      chosenHtmlLayer.forEach((layer,i)=>{
+        if(i !==0){
+          for (const child of layer.children){
+            firstArg.parentElement.append(child.children[0])
+          }
+          layer.remove()
+        }
+        })
+      firstArg.remove()
+      parent.remove(group);
+      MultipleSelectedLayers = []
+      MultipleSelectedLayersUuids = []
+      TC.detach()
+      hideTransformAndSelectionBox()
+      removeAllActiveClass()
+      chosenLayer = null
     })
     document.querySelector('#deleteLayer').addEventListener('click',(e)=>{
       let chosenHtmlLayer = layerContainer.querySelectorAll(`[data-uuid="${chosenLayer.uuid}"]`)
