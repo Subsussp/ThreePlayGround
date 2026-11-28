@@ -6,12 +6,12 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>mms</title>
-  <script type="module" crossorigin src="/ThreePlayGround/assets/index-CjoMR4ar.js"></script>
-  <link rel="stylesheet" crossorigin href="/ThreePlayGround/assets/index-CVDG4Bjw.css">
+  <script type="module" crossorigin src="/ThreePlayGround/assets/index-De-UhZqM.js"></script>
+  <link rel="stylesheet" crossorigin href="/ThreePlayGround/assets/index-ZIcGiH1S.css">
 </head>
 
 <body>
-  <div
+  <div id="nav"
     style="background-color: transparent;position: absolute;user-select: none;-webkit-user-select: none;top: 0;left: 0;font-size: 14px;">
     <div class="menu-tab">
     <div class="menu-title">File</div>
@@ -22,6 +22,7 @@
            <div id="new" class="menu-option">Default Scene</div>
 </div>
          </div>
+        <div id="save" class="menu-option">Save</div>
     <div class="menu-option submenu">Export
    <div class="menu-options">    
       <div id="export-code" class="menu-option">Code</div>
@@ -36,12 +37,19 @@
     </div>
   </div>
 </div>
-<div class="menu-tab">
-<div class="menu-title">Edit</div>
-  <div class="menu-options">    
-    <div id="vertexEditing" class="menu-option">Vertex Editing</div>      
-</div>
-</div>
+    <div class="menu-tab">
+    <div class="menu-title">Edit</div>
+      <div class="menu-options">    
+        <div id="vertexEditing" class="menu-option">Vertex Editing</div>      
+    </div>
+    </div>
+    <div class="menu-tab">
+    <div class="menu-title">View</div>
+      <div class="menu-options">    
+        <div id="showHelpers" class="menu-option">Show helpers</div>
+        <div id="fullScreen" class="menu-option subchar">fullscreen</div>
+  </div>
+    </div>
     <div class="menu-tab">
     <div class="menu-title">Help</div>
       <div class="menu-options">    
@@ -189,6 +197,7 @@
 
   </div>
   <nav
+    id="middleNav"
     style="position: absolute;user-select: none;-webkit-user-select:none;pointer-events: none;top: 0;left: 50%;transform: translate(-50%,0);display: flex;z-index: 99999;color: #F4F7F5;width: 100%;justify-content: center;gap: 20px;padding-top: 20px;user-select: none;">
     <div style="padding: 3px 2px;align-items: center;display: flex;gap: 5px;pointer-events:all;">
       <label for="WF">
