@@ -2098,12 +2098,16 @@ async function createEditor(mainscene,initialization,rawObject){
 
 
   };
+
   const customPresets = {
     sprite: {
      mesh: new THREE.Sprite( spmaterial.clone() ),
     },
     statue: {
       mesh: statue 
+    },
+    particles: {
+      // mesh: 
     }
   }
 
@@ -3783,10 +3787,22 @@ async function createEditor(mainscene,initialization,rawObject){
       if(property[1].type === "vector4"){
 
       }
-      if(property[1].type === "string"){
+      if(property[1].type === "string"){        
         let text = document.createElement('textarea')
         text.addEventListener('keydown',(e)=>{
+          e.stopPropagation()   
+        })
+        text.addEventListener('input',(e)=>{
           e.stopPropagation()
+          if(timeOutHandle){
+            clearTimeout(timeOutHandle)
+          }
+          timeOutHandle = setTimeout(() => {
+            objectMaterial[propertyName]= e.target.value
+            objectMaterial.needsUpdate = true
+
+          }, 1900);
+          
         })
         text.innerText = objectMaterial[propertyName]
         row.appendChild(text)
@@ -4395,6 +4411,28 @@ animate()`
     MainRealscene.add(GridHelper)
     MainRealscene.add(mainScene)
 
+
+    // testing 
+    let mat2 = new THREE.ShaderMaterial({
+
+  transparent:true, 
+    depthTest: true,
+
+  depthWrite: true,
+  blending:THREE.NormalBlending,  
+  vertexShader: ` 
+    void main() {
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = 1.0;
+    }
+  `,fragmentShader:`
+    void main() {
+      gl_FragColor = vec4(1.0); 
+    }
+  `})
+let geo = new THREE.PlaneGeometry(20,20,10,10)
+  let part = new THREE.Mesh(geo,mat2)
+mainScene.add(part)
     function animate(){
       animationId = requestAnimationFrame(animate)
       if (controls) {
@@ -5003,6 +5041,7 @@ composer.addPass( outputPass );
       firstMouseDown = true
       mouseIsDown= false})
   }
+
   function checkIfPointExist(mainScene,cords) {
     let exist = false
     mainScene.children.forEach((child)=>{
