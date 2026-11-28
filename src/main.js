@@ -5115,8 +5115,8 @@ composer.addPass( outputPass );
     layerControl.addEventListener('contextmenu', (e) => {
       e.preventDefault();
     contextMenu.style.display = 'block';
-
-    const rect = contextMenu.getBoundingClientRect();
+    document.querySelector('#groupLayers').style.display = MultipleSelectedLayers.length > 1 ? "block": "none"
+     const rect = contextMenu.getBoundingClientRect();
 
     contextMenu.style.left = Math.min(
         e.clientX,
@@ -5161,7 +5161,7 @@ composer.addPass( outputPass );
         chosenLayer = group
         hideTransformAndSelectionBox()
         removeAllActiveClass()
-        
+
         let containers = layerControl.querySelectorAll(`[data-uuid="${group.uuid}"]`)[1]
         containers.innerHTML = ''
         layers.forEach((layer)=>{
@@ -5181,6 +5181,20 @@ composer.addPass( outputPass );
       }
       contextMenu.style.display = 'none';
     })
+    document.querySelector('#deleteLayer').addEventListener('click',(e)=>{
+      let chosenHtmlLayer = layerContainer.querySelectorAll(`[data-uuid="${chosenLayer.uuid}"]`)
+      chosenHtmlLayer.forEach((layer)=>layer.remove())
+      MultipleSelectedLayers.forEach((layer)=>{
+        layer.removeFromParent()
+      })
+        MultipleSelectedLayers = []
+        MultipleSelectedLayersUuids = []
+        TC.detach()
+        hideTransformAndSelectionBox()
+        removeAllActiveClass()
+        chosenLayer = null
+        saveSceneState()
+      })
   }
 
   function checkIfPointExist(mainScene,cords) {
