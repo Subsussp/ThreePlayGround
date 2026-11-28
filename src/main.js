@@ -186,6 +186,7 @@ async function createEditor(mainscene,initialization,rawObject){
   let showHelpers = document.getElementById('showHelpers');
   let fullScreen = document.getElementById('fullScreen');
   let save = document.getElementById('save');
+  const contextMenu = document.querySelector('#contextMenu');
   let out = false
 
   let copyTimeout;
@@ -3862,8 +3863,8 @@ precision mediump float;
     saveSceneState()
   }
   function SelectLayerVisual(){
-    MultipleSelectedLayers.forEach((layer)=>{      
-      let htmlLayer = layerControl.querySelector(`[data-uuid="${layer.uuid}"]`)
+    MultipleSelectedLayers.forEach((uuid)=>{      
+      let htmlLayer = layerControl.querySelector(`[data-uuid="${uuid}"]`)
       htmlLayer && handleActivation(htmlLayer)
     })
   }
@@ -4245,10 +4246,10 @@ animate()`
         chosenLayer = mainScene.getObjectByProperty("uuid",object.uuid)
         handleTranformControlsAndBoxHelper(chosenLayer)        
       }
-      if(holdingAlt){
-        MultipleSelectedLayers.push(chosenLayer) 
+      if(holdingAlt && !MultipleSelectedLayers.includes(chosenLayer.uuid)){
+          MultipleSelectedLayers.push(chosenLayer.uuid)
       }else{
-        MultipleSelectedLayers = [chosenLayer]
+        MultipleSelectedLayers = [chosenLayer.uuid]
       }
       mainInit('main')
     })
@@ -4465,7 +4466,6 @@ animate()`
     MainRealscene.add(mainScene)
 
 
-    // testing 
 
     function animate(t){
       mat2.uniforms.utime.value = t/1000
@@ -4603,7 +4603,9 @@ animate()`
           }else{
             chosenLayer = mesh
           }
-          MultipleSelectedLayers.push(chosenLayer)
+          if(!MultipleSelectedLayers.includes(chosenLayer.uuid)){
+            MultipleSelectedLayers.push(chosenLayer.uuid)
+          }
           hideTransformAndSelectionBox()
           handleTranformControlsAndBoxHelper(chosenLayer)
           objectContainer.classList.remove('grid-layout')
@@ -5094,6 +5096,49 @@ composer.addPass( outputPass );
         element.classList.toggle('yeye')
       })
   })
+    layerControl.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+    contextMenu.style.display = 'block';
+
+    const rect = contextMenu.getBoundingClientRect();
+
+    contextMenu.style.left = Math.min(
+        e.clientX,
+        window.innerWidth - rect.width - 5
+    ) + 'px';
+
+    contextMenu.style.top = Math.min(
+        e.clientY,
+        window.innerHeight - rect.height - 5
+    ) + 'px';
+});
+    document.addEventListener('click',(e)=>{
+      contextMenu.style.display = 'none';
+    })
+    layerControl.addEventListener('click',(e)=>{
+        if(!holdingAlt){
+          MultipleSelectedLayers =[chosenLayer.uuid]
+          SelectLayerVisual()
+        }
+    })
+    document.querySelector('#groupLayers').addEventListener("click",(e)=>{
+      console.log('Grouping selected layers');
+      let layers = []
+      MultipleSelectedLayers.forEach((uuid)=>{
+        layers.push(layerControl.querySelector(`[data-uuid="${uuid}"]`))
+      })
+      let condition = layers.every((e,i)=>{
+        if(i < layers.length - 1){
+          return e.parentElement === layers[i + 1].parentElement
+        }else{
+          return true
+        }
+      })
+      if(condition){
+        
+      }
+      contextMenu.style.display = 'none';
+    })
   }
 
   function checkIfPointExist(mainScene,cords) {

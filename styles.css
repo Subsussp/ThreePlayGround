@@ -520,6 +520,36 @@ textarea {
 .optrans {
     width: 450px !important;
 }
+.context-menu {
+    position: fixed;
+    width: 175px;
+    padding: 4px;
+    background: #252525;
+    border: 1px solid #3a3a3a;
+    border-radius: 4px;
+    color: #ccc;
+    font: 12px Arial, sans-serif;
+    box-shadow: 0 4px 12px #0008;
+    display: none;
+    z-index: 9999;
+}
+
+.context-item {
+    padding: 7px 9px;
+    cursor: pointer;
+    border-radius: 3px;
+}
+
+.context-item:hover {
+    background: #383838;
+    color: white;
+}
+
+.divider {
+    height: 1px;
+    background: #3a3a3a;
+    margin: 4px 2px;
+}
 .yes{
     display: inline-flex !important;
     width: 14px;
