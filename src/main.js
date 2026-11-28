@@ -2992,7 +2992,10 @@ precision mediump float;
       label.click()
 
     }else{
-      objectContainer.innerHTML = ""      
+      if(mainOption.classList.contains('opop')){
+        objectContainer.innerHTML = ""  
+      }
+      
     }
   }
   function geometryInit(){
