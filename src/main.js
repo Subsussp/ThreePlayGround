@@ -5228,6 +5228,12 @@ composer.addPass( outputPass );
         chosenLayer = null
         saveSceneState()
       })
+    document.querySelector('#duplicate').addEventListener('click',(e)=>{
+      console.log('yes');
+      
+      let duplicated = chosenLayer.clone()
+      chosenLayer.parent.add(duplicated)
+    })
   }
 
   function checkIfPointExist(mainScene,cords) {
