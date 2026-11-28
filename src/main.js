@@ -5228,9 +5228,7 @@ composer.addPass( outputPass );
         chosenLayer = null
         saveSceneState()
       })
-    document.querySelector('#duplicate').addEventListener('click',(e)=>{
-      console.log('yes');
-      
+    document.querySelector('#duplicate').addEventListener('click',(e)=>{      
       let duplicated = chosenLayer.clone()
       chosenLayer.parent.add(duplicated)
     })
