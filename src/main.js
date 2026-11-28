@@ -162,6 +162,7 @@ async function createEditor(mainscene,initialization,rawObject){
   let fileName;
   let functionAfterPhotoUpload;
   let holdingAlt = false;
+  let MultipleSelectedLayersUuids = [];
   let MultipleSelectedLayers = [];
   let effectsNames = [];
   let sceneEffects = [];
@@ -3863,7 +3864,7 @@ precision mediump float;
     saveSceneState()
   }
   function SelectLayerVisual(){
-    MultipleSelectedLayers.forEach((uuid)=>{      
+    MultipleSelectedLayersUuids.forEach((uuid)=>{      
       let htmlLayer = layerControl.querySelector(`[data-uuid="${uuid}"]`)
       htmlLayer && handleActivation(htmlLayer)
     })
@@ -4246,10 +4247,12 @@ animate()`
         chosenLayer = mainScene.getObjectByProperty("uuid",object.uuid)
         handleTranformControlsAndBoxHelper(chosenLayer)        
       }
-      if(holdingAlt && !MultipleSelectedLayers.includes(chosenLayer.uuid)){
-          MultipleSelectedLayers.push(chosenLayer.uuid)
+      if(holdingAlt && !MultipleSelectedLayersUuids.includes(chosenLayer.uuid)){
+          MultipleSelectedLayers.push(chosenLayer)
+          MultipleSelectedLayersUuids.push(chosenLayer.uuid)
       }else{
-        MultipleSelectedLayers = [chosenLayer.uuid]
+        MultipleSelectedLayers = [chosenLayer]
+        MultipleSelectedLayersUuids = [chosenLayer.uuid]
       }
       mainInit('main')
     })
@@ -4603,8 +4606,9 @@ animate()`
           }else{
             chosenLayer = mesh
           }
-          if(!MultipleSelectedLayers.includes(chosenLayer.uuid)){
-            MultipleSelectedLayers.push(chosenLayer.uuid)
+          if(!MultipleSelectedLayersUuids.includes(chosenLayer.uuid)){
+            MultipleSelectedLayers.push(chosenLayer)
+            MultipleSelectedLayersUuids.push(chosenLayer.uuid)
           }
           hideTransformAndSelectionBox()
           handleTranformControlsAndBoxHelper(chosenLayer)
@@ -4616,6 +4620,7 @@ animate()`
         }else if(intersectObj.length < 1 && !holdingAlt){
           chosenLayer = null
           MultipleSelectedLayers = []
+          MultipleSelectedLayersUuids = []
           hideTransformAndSelectionBox()
           removeAllActiveClass()
         }
@@ -5117,25 +5122,36 @@ composer.addPass( outputPass );
     })
     layerControl.addEventListener('click',(e)=>{
         if(!holdingAlt){
-          MultipleSelectedLayers =[chosenLayer.uuid]
+          MultipleSelectedLayers =[chosenLayer]
+          MultipleSelectedLayersUuids =[chosenLayer.uuid]
           SelectLayerVisual()
         }
     })
     document.querySelector('#groupLayers').addEventListener("click",(e)=>{
-      console.log('Grouping selected layers');
       let layers = []
-      MultipleSelectedLayers.forEach((uuid)=>{
+      MultipleSelectedLayersUuids.forEach((uuid)=>{
         layers.push(layerControl.querySelector(`[data-uuid="${uuid}"]`))
       })
-      let condition = layers.every((e,i)=>{
-        if(i < (layers.length - 1)){
-          return e.parentElement === layers[i + 1].parentElement
+      let condition = MultipleSelectedLayers.every((e,i)=>{        
+        if(i != (layers.length - 1)){
+          return e.parent.uuid === MultipleSelectedLayers[i + 1].parent.uuid
         }else{
           return true
         }
       })
       if(condition){
+        console.log('Grouping selected layers');
+        let parent = MultipleSelectedLayers[0].parent
+        let group = new THREE.Group()
+        group.add(...MultipleSelectedLayers)
+        parent.add(group)
+        MultipleSelectedLayers = []
+        MultipleSelectedLayersUuids = []
+        chosenLayer = null
+        layers.forEach((layer)=>layer.remove())
 
+        hideTransformAndSelectionBox()
+        removeAllActiveClass()
       }
       contextMenu.style.display = 'none';
     })
