@@ -156,6 +156,7 @@ async function createEditor(mainscene,initialization,rawObject){
   let mainRenderer;
   let mainComposer;
   let fullscreen;
+  let lastFrameTime = 0;
   let vertexEditing = window.localStorage.getItem('vertexEditing') != undefined ? window.localStorage.getItem('vertexEditing') == 'true' : false;  
   let timeOutHandle;
   let fileName;
@@ -2697,6 +2698,7 @@ precision mediump float;
       })
     }
   }
+  let resolutionScale = 1
 
   function optionDemo(mode){
     const prototypes = document.querySelectorAll(`.prototype`);
@@ -2829,11 +2831,23 @@ precision mediump float;
             effectComposer
         });
     }
-
-    function animate() {
+    function animate(time) {
         requestAnimationFrame(animate);
         renderer.clear();
+        let delta = ((time - lastFrameTime))
+        let fps = 0
         if(settings.preview_3D){
+          if(delta > 0){
+            fps = 1000 / delta
+
+            if(fps < 30){
+              resolutionScale = Math.max(0.4, resolutionScale - fps < 16 ? 0.2 : 0.1)
+            }
+            if(fps > 55){
+              resolutionScale = Math.min(1, resolutionScale + 0.05)
+            }
+            renderer.setPixelRatio(window.devicePixelRatio * resolutionScale)
+          }
           for (const preview of previews) {
             const rect = preview.element.getBoundingClientRect();
                   
@@ -2858,6 +2872,7 @@ precision mediump float;
             preview.camera.updateProjectionMatrix();
             preview.mesh.rotation.y += 0.01;
             if(preview?.effectComposer){
+              preview.effectComposer.setPixelRatio(resolutionScale * window.devicePixelRatio)
               preview.effectComposer.render()
             }else{
               renderer.render(preview.scene, preview.camera);
@@ -2865,7 +2880,10 @@ precision mediump float;
         
           }
         }
+        lastFrameTime=time
+
       }
+
     animate();
 
     window.addEventListener("resize", () => {
