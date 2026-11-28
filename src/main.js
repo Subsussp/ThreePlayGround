@@ -2098,7 +2098,31 @@ async function createEditor(mainscene,initialization,rawObject){
 
 
   };
+    let mat2 = new THREE.ShaderMaterial({
+      uniforms: {utime: {value: 0.0}},
+  transparent:true, 
+    depthTest: true,
 
+  depthWrite: true,
+  blending:THREE.NormalBlending,  
+  vertexShader: ` 
+    uniform float utime;
+    void main() {
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      gl_PointSize = 1.0;
+    }
+  `,fragmentShader:`
+  #ifdef GL_ES
+precision mediump float;
+#endif
+  uniform float utime;
+
+    void main() {
+      vec3 st = gl_FragCoord.xyz;
+      gl_FragColor = vec4(0.3,sin(st.y / 2.0),1.0,sin(st.y * utime)); 
+    }
+  `})
+  let geo = new THREE.PlaneGeometry(20,20,10,10)
   const customPresets = {
     sprite: {
      mesh: new THREE.Sprite( spmaterial.clone() ),
@@ -2106,8 +2130,8 @@ async function createEditor(mainscene,initialization,rawObject){
     statue: {
       mesh: statue 
     },
-    particles: {
-      // mesh: 
+    plane: {
+      mesh: new THREE.Mesh(geo,mat2)
     }
   }
 
@@ -2662,7 +2686,6 @@ async function createEditor(mainscene,initialization,rawObject){
             }
             if(objects[i] == 'statue'){
               obj.scale.set(0.1, 0.1, 0.1)
-
             }
 
           }
@@ -4382,7 +4405,7 @@ animate()`
       mainCamera.position.set(3,5,20);
     }
     mainCamera.name = 'Camera'
-
+    console.log(mainscene)
     controls = new OrbitControls( mainCamera, mainRenderer.domElement );
     controls.zoomSpeed = 2
 
@@ -4413,27 +4436,9 @@ animate()`
 
 
     // testing 
-    let mat2 = new THREE.ShaderMaterial({
 
-  transparent:true, 
-    depthTest: true,
-
-  depthWrite: true,
-  blending:THREE.NormalBlending,  
-  vertexShader: ` 
-    void main() {
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        gl_PointSize = 1.0;
-    }
-  `,fragmentShader:`
-    void main() {
-      gl_FragColor = vec4(1.0); 
-    }
-  `})
-let geo = new THREE.PlaneGeometry(20,20,10,10)
-  let part = new THREE.Mesh(geo,mat2)
-mainScene.add(part)
-    function animate(){
+    function animate(t){
+      mat2.uniforms.utime.value = t/1000
       animationId = requestAnimationFrame(animate)
       if (controls) {
           controls.update();
