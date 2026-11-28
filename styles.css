@@ -520,6 +520,23 @@ textarea {
 .optrans {
     width: 450px !important;
 }
+.yes{
+    display: inline-flex !important;
+    width: 14px;
+    height: 14px;
+    text-align: center;
+    color: white !important;
+}
+.yes::before {
+    content: '⏷';
+    cursor: pointer;
+    float: left;
+}
+.yes.yeye::before {
+    content: '⏵'!important;
+    cursor: pointer;
+    float: left;
+}
 .submenu::after {
     content: '⏵';
     float: right;

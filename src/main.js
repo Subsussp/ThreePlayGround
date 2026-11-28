@@ -207,6 +207,7 @@ async function createEditor(mainscene,initialization,rawObject){
           console.error("Failed to copy:", error);
       }
   });
+  
   newbutton.addEventListener('click',(e)=>{
     disposeEverything()
     saveSceneState()
@@ -4224,8 +4225,8 @@ animate()`
     layer.className = "layer"
     layer.setAttribute('data-uuid',object.uuid)
     layer.innerHTML = `
-      ${opener ? '<span class="opener"></span>' : ""}
-      <span class="${markC}"></span>
+      ${opener ? `<span class="opener"></span>` : ""}
+      <span class="${object.children.length > 0 ? 'yes' : markC}"></span>
       <span id="LayerName">${object?.userData?.name ? object.userData.name : object.name ? object.name : object.type}</span>
       ${object?.geometry !== undefined ? '<span class="type geometry"></span>' : ''}
       ${object?.material !== undefined ? '<span class="type material"></span>' : ''}
@@ -4426,7 +4427,6 @@ animate()`
       mainCamera.position.set(3,5,20);
     }
     mainCamera.name = 'Camera'
-    console.log(mainscene)
     controls = new OrbitControls( mainCamera, mainRenderer.domElement );
     controls.zoomSpeed = 2
 
@@ -4777,6 +4777,7 @@ animate()`
 
     appendLayer(mainScene,layerControl,'type scene',false,true)
     appendLayer(mainCamera,layerControl,'type camera',false,true)
+
     function updateLayers(e){
       handleTranformControlsAndBoxHelper(chosenLayer)
       layerFiltering(e.child)
@@ -5066,6 +5067,11 @@ composer.addPass( outputPass );
       controls.enabled = true
       firstMouseDown = true
       mouseIsDown= false})
+    layerContainer.querySelectorAll('.yes').forEach((element)=>{    
+      element.addEventListener('click',(e)=>{        
+        element.classList.toggle('yeye')
+      })
+  })
   }
 
   function checkIfPointExist(mainScene,cords) {
