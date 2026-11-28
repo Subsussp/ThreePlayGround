@@ -161,6 +161,7 @@ async function createEditor(mainscene,initialization,rawObject){
   let timeOutHandle;
   let fileName;
   let functionAfterPhotoUpload;
+  let holdingAlt = false;
   let MultipleSelectedLayers = [];
   let effectsNames = [];
   let sceneEffects = [];
@@ -2402,7 +2403,7 @@ precision mediump float;
   }
 
   function handleActivation(htmlLayer){
-    removeAllActiveClass()
+    if(MultipleSelectedLayers.length == 1)removeAllActiveClass()
     addActiveClass(htmlLayer)
   }
   function handleParam(effect,param,panel,uniform){
@@ -3861,8 +3862,10 @@ precision mediump float;
     saveSceneState()
   }
   function SelectLayerVisual(){
-    let htmlLayer = layerControl.querySelector(`[data-uuid="${chosenLayer.uuid}"]`)
-    htmlLayer && handleActivation(htmlLayer)
+    MultipleSelectedLayers.forEach((layer)=>{      
+      let htmlLayer = layerControl.querySelector(`[data-uuid="${layer.uuid}"]`)
+      htmlLayer && handleActivation(htmlLayer)
+    })
   }
   function handleTranformControlsAndBoxHelper(obj){
       hideTransformAndSelectionBox()  
@@ -4240,7 +4243,12 @@ animate()`
         chosenLayer = mainCamera
       }else{
         chosenLayer = mainScene.getObjectByProperty("uuid",object.uuid)
-        handleTranformControlsAndBoxHelper(chosenLayer)
+        handleTranformControlsAndBoxHelper(chosenLayer)        
+      }
+      if(holdingAlt){
+        MultipleSelectedLayers.push(chosenLayer) 
+      }else{
+        MultipleSelectedLayers = [chosenLayer]
       }
       mainInit('main')
     })
@@ -4595,6 +4603,7 @@ animate()`
           }else{
             chosenLayer = mesh
           }
+          MultipleSelectedLayers.push(chosenLayer)
           hideTransformAndSelectionBox()
           handleTranformControlsAndBoxHelper(chosenLayer)
           objectContainer.classList.remove('grid-layout')
@@ -4602,8 +4611,9 @@ animate()`
 
           saveSceneState()
           updateInfo()
-        }else if(intersectObj.length < 1 ){
+        }else if(intersectObj.length < 1 && !holdingAlt){
           chosenLayer = null
+          MultipleSelectedLayers = []
           hideTransformAndSelectionBox()
           removeAllActiveClass()
         }
@@ -4626,8 +4636,10 @@ animate()`
       isDraggingTransformControls = false
     })
 
-    window.addEventListener('keydown',(e)=>{
-      
+    window.addEventListener('keydown',(e)=>{      
+      if(e.key == "Alt"){
+        holdingAlt = true
+      }
       if(e.code == "Backspace"){
         if(chosenLayer && chosenLayer.uuid !== mainScene.uuid && chosenLayer.uuid !== mainCamera.uuid ){
           TC.detach()
@@ -4706,7 +4718,11 @@ animate()`
         }
       }
     })
-
+    window.addEventListener('keyup',(e)=>{      
+      if(e.key == "Alt"){
+        holdingAlt = false
+      }
+    })
     Grid.addEventListener("change",(e)=>{
       window.localStorage.setItem('G',e.target.checked)
       GridHelper.visible = e.target.checked
