@@ -4194,7 +4194,8 @@ animate()`
   function checkIfDefaultScale(child) {
     return child.scale.x !== 1 || child.scale.y !== 1  || child.scale.z !== 1
   }
-  function layerFiltering(e,parent = layerContainer){    
+  function layerFiltering(e,parent = layerContainer){   
+     
       if(!e?.isCamera && !e?.userData.isLightHelper && !e?.controls && !e?.type.includes("Grid") && !e?.type.includes("Axes") && e?.name !== 'TransformControlsHelper' && !e?.isTransformControlsRoot && !e?.userData.skip ){ 
         if(!layerObjects.includes(e.uuid)){
           if(e?.children.length >= 1){
@@ -4256,6 +4257,22 @@ animate()`
       }
       mainInit('main')
     })
+
+    if(object.children.length > 0 &&!fixed){
+
+      let collapse = layer.querySelector('.yes')
+      console.log(collapse);
+      collapse?.addEventListener('click',(e)=>{      
+      
+        if(e.target.classList.contains('yeye')){
+          
+          (e.target.parentElement.nextElementSibling).style.display = "block"
+        }else{
+          (e.target.parentElement.nextElementSibling).style.display = "none"
+        }
+        e.target.classList.toggle('yeye')
+      })      
+    }
     fixed ? parent.prepend(layer) : parent.appendChild(layer)
     return layer
   }
@@ -4606,9 +4623,13 @@ animate()`
           }else{
             chosenLayer = mesh
           }
-          if(!MultipleSelectedLayersUuids.includes(chosenLayer.uuid)){
+          if(holdingAlt && !MultipleSelectedLayersUuids.includes(chosenLayer.uuid)){
             MultipleSelectedLayers.push(chosenLayer)
             MultipleSelectedLayersUuids.push(chosenLayer.uuid)
+          }else{
+            MultipleSelectedLayers= [chosenLayer]
+            MultipleSelectedLayersUuids= [chosenLayer.uuid]
+
           }
           hideTransformAndSelectionBox()
           handleTranformControlsAndBoxHelper(chosenLayer)
@@ -5091,16 +5112,6 @@ composer.addPass( outputPass );
       controls.enabled = true
       firstMouseDown = true
       mouseIsDown= false})
-    layerContainer.querySelectorAll('.yes').forEach((element)=>{    
-      element.addEventListener('click',(e)=>{      
-        if(element.classList.contains('yeye')){
-          (element.parentElement.nextElementSibling).style.display = "block"
-        }else{
-          (element.parentElement.nextElementSibling).style.display = "none"
-        }
-        element.classList.toggle('yeye')
-      })
-  })
     layerControl.addEventListener('contextmenu', (e) => {
       e.preventDefault();
     contextMenu.style.display = 'block';
@@ -5134,24 +5145,39 @@ composer.addPass( outputPass );
       })
       let condition = MultipleSelectedLayers.every((e,i)=>{        
         if(i != (layers.length - 1)){
-          return e.parent.uuid === MultipleSelectedLayers[i + 1].parent.uuid
+          return MultipleSelectedLayers[i].parent.uuid === MultipleSelectedLayers[i + 1].parent.uuid
         }else{
           return true
         }
       })
       if(condition){
-        console.log('Grouping selected layers');
+        // only working with the new added geomtries it doesn't work with imported 3d models 
         let parent = MultipleSelectedLayers[0].parent
         let group = new THREE.Group()
         group.add(...MultipleSelectedLayers)
         parent.add(group)
         MultipleSelectedLayers = []
         MultipleSelectedLayersUuids = []
-        chosenLayer = null
-        layers.forEach((layer)=>layer.remove())
-
+        chosenLayer = group
         hideTransformAndSelectionBox()
         removeAllActiveClass()
+        
+        let containers = layerControl.querySelectorAll(`[data-uuid="${group.uuid}"]`)[1]
+        containers.innerHTML = ''
+        layers.forEach((layer)=>{
+          layer.remove()
+          let div = document.createElement('div')
+          let container = layerControl?.querySelectorAll(`[data-uuid="${layer.dataset.uuid}"]`)
+          div.appendChild(layer)
+          if(container.length > 0){
+            div.appendChild(container[0])
+
+          }
+          containers.appendChild(div)
+        })
+        // contparent.prepend(containers)
+
+        
       }
       contextMenu.style.display = 'none';
     })
