@@ -3,6 +3,8 @@ It's
 a web-based 3D editor built from scratch on top of [**Three.js**
 ](https://github.com/mrdoob/three.js/).
 
+# Zine
+![Zine cover](https://embassy.hackclub.com/api/images/zines/cmw63xabj004r01f0hqkaj754/ccc3cc38f4154672abf9f9b88e1f9f65.webp)
 
 # Features 
 - Easy to use Interface
