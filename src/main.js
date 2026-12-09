@@ -51,10 +51,10 @@ import { KaleidoShader } from 'three/addons/shaders/KaleidoShader.js';
 import { VertexNormalsHelper } from 'three/addons/helpers/VertexNormalsHelper.js';
 import Sortable from "sortablejs";
 import { EditorView,basicSetup } from "codemirror";
-import {StreamLanguage} from "@codemirror/language"
 import { glsl } from "@actualwave/codemirror-lang-glsl";
 import {EditorState} from "@codemirror/state";
 // custom cursor when Dragging
+import { Timer } from "three";
 
 const theme = EditorView.theme({
   "&": {
@@ -87,12 +87,15 @@ const theme = EditorView.theme({
     outline: "none"
   }
 });
-import * as THREE from "three";
 
 export class ShaderPreview {
   constructor(container) {
     this.container = container;
+    this.resizeObserver = new ResizeObserver(() => {
+      this.resize();
+    });
 
+    this.resizeObserver.observe(this.container);
     this.renderer = new THREE.WebGLRenderer({
       antialias: false,
       alpha: false,
@@ -160,7 +163,7 @@ export class ShaderPreview {
 
     this.scene.add(this.mesh);
 
-    this.clock = new THREE.Clock();
+    this.Timer = new Timer();
 
     this.animate();
   }
@@ -168,7 +171,7 @@ export class ShaderPreview {
   animate = () => {
     this.animationId = requestAnimationFrame(this.animate);
 
-    this.uniforms.uTime.value = this.clock.getElapsedTime();
+    this.uniforms.uTime.value = this.Timer.getElapsed();
 
     this.renderer.render(this.scene, this.camera);
   };
@@ -182,7 +185,9 @@ export class ShaderPreview {
     const width = this.container.clientWidth;
     const height = this.container.clientHeight;
 
-    this.renderer.setSize(width, height);
+    if (!width || !height) return;
+
+    this.renderer.setSize(width, height, false);
 
     this.uniforms.uResolution.value.set(width, height);
   }
@@ -190,10 +195,11 @@ export class ShaderPreview {
   destroy() {
     cancelAnimationFrame(this.animationId);
 
+    this.Timer.dispose()
     this.mesh.geometry.dispose();
     this.material.dispose();
+    this.resizeObserver.disconnect();
     this.renderer.dispose();
-
     this.renderer.domElement.remove();
   }
 }
@@ -252,8 +258,13 @@ const codeEditor = new ShaderEditor(document.querySelector('#shader-editor'),`
     gl_FragColor = vec4(1.0)
   }
 `)
+let timeoutShader;
+
 codeEditor.setOnChange(code => {
-  preview.updateShader(code)
+  clearTimeout(timeoutShader)
+  timeoutShader = setTimeout(() => {
+    preview.updateShader(code)
+  }, 300);
 })
 const rayCast = new THREE.Raycaster()
 let initialMouseXPosition;

@@ -541,9 +541,20 @@ textarea {
   top: 0;
 }
 #shader-preview {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
+  position: relative;
+  width: 500px;
+  height: 300px;
+  min-width: 150px;
+  min-height: 150px;
+}
+
+.resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
 }
 
 #shader-preview canvas {
