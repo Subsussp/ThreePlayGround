@@ -186,9 +186,21 @@ export class ShaderPreview {
           container.clientWidth,
           container.clientHeight
         )
+      },
+      uMouse: {
+        value: new THREE.Vector2(0,0)
       }
     };
-
+     this.handleMouse = (e)=>{
+          const rect = container.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          
+          const y = (e.clientY - rect.top);
+          this.uniforms.uMouse.value.set(x,y)
+          console.log(x);
+          console.log(y);
+          
+      }
     this.material = new THREE.ShaderMaterial({
       uniforms: this.uniforms,
       vertexShader: `
@@ -210,10 +222,10 @@ export class ShaderPreview {
     this.scene.add(this.mesh);
 
     this.Timer = new Timer();
-
+    container.addEventListener('mousemove',this.handleMouse)
     this.animate();
+   
   }
-
   animate = () => {
     this.animationId = requestAnimationFrame(this.animate);
 
@@ -222,49 +234,10 @@ export class ShaderPreview {
     this.renderer.render(this.scene, this.camera);
   };
   updateShader(fragmentShader) {
-    const result = this.validateShader(fragmentShader);
-
-    if (!result.success) {
-        return result;
-    }
-
-    const previousMaterial = this.mesh.material;
-
-    const newMaterial = new THREE.ShaderMaterial({
-        uniforms: this.uniforms,
-        vertexShader: previousMaterial.vertexShader,
-        fragmentShader
-    });
-
-    this.mesh.material = newMaterial;
-    this.material = newMaterial;
-
-    previousMaterial.dispose();
-
-    return { success: true };
+    this.material.fragmentShader = fragmentShader;
+    this.material.needsUpdate = true;
 }
-  validateShader(fragmentShader) {
-      const gl = this.renderer.getContext();
 
-      const shader = gl.createShader(gl.FRAGMENT_SHADER);
-
-      gl.shaderSource(shader, fragmentShader);
-      gl.compileShader(shader);
-
-      const success = gl.getShaderParameter(
-          shader,
-          gl.COMPILE_STATUS
-      );
-
-      const error = gl.getShaderInfoLog(shader);
-
-      gl.deleteShader(shader);
-
-      return {
-          success,
-          error
-      };
-  }
   resize() {
       const width = this.container.clientWidth;
       const height = this.container.clientHeight;
@@ -274,7 +247,6 @@ export class ShaderPreview {
       this.renderer.setSize(width, height, true);
       this.uniforms.uResolution.value.set(width, height);
   }
-
   destroy() {
     cancelAnimationFrame(this.animationId);
 
