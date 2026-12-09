@@ -533,7 +533,27 @@ textarea {
     display: none;
     z-index: 9999;
 }
+#shader-editor {
+  width: 100%;
+  height: 400px;
+  overflow: hidden;
+  position: absolute;
+  top: 0;
+}
+#shader-preview {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
 
+#shader-preview canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#shader-editor .cm-editor {
+  height: 100%;
+}
 .context-item {
     padding: 7px 9px;
     cursor: pointer;

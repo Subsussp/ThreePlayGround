@@ -50,15 +50,211 @@ import { KaleidoShader } from 'three/addons/shaders/KaleidoShader.js';
 // import { GammaCorrectionShader } from 'three/addons/shaders/GammaCorrectionShader.js';
 import { VertexNormalsHelper } from 'three/addons/helpers/VertexNormalsHelper.js';
 import Sortable from "sortablejs";
-
+import { EditorView,basicSetup } from "codemirror";
+import {StreamLanguage} from "@codemirror/language"
+import { glsl } from "@actualwave/codemirror-lang-glsl";
+import {EditorState} from "@codemirror/state";
 // custom cursor when Dragging
 
+const theme = EditorView.theme({
+  "&": {
+    height: "100%",
+    fontSize: "13px",
+    backgroundColor: "#111",
+    color: "#ccc"
+  },
+
+  ".cm-content": {
+    fontFamily: "monospace",
+    caretColor: "#fff"
+  },
+
+  ".cm-gutters": {
+    backgroundColor: "#111",
+    color: "#555",
+    border: "none"
+  },
+
+  ".cm-activeLine": {
+    backgroundColor: "#ffffff08"
+  },
+
+  ".cm-activeLineGutter": {
+    backgroundColor: "#ffffff08"
+  },
+
+  "&.cm-focused": {
+    outline: "none"
+  }
+});
+import * as THREE from "three";
+
+export class ShaderPreview {
+  constructor(container) {
+    this.container = container;
+
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: false,
+      alpha: false,
+      powerPreference: "low-power"
+    });
+
+    this.renderer.setPixelRatio(1);
+    this.renderer.setSize(
+      container.clientWidth,
+      container.clientHeight
+    );
+
+    container.appendChild(this.renderer.domElement);
+
+    this.scene = new THREE.Scene();
+
+    this.camera = new THREE.OrthographicCamera(
+      -1, 1, 1, -1, 0, 1
+    );
+
+    this.uniforms = {
+      uTime: { value: 0 },
+      uResolution: {
+        value: new THREE.Vector2(
+          container.clientWidth,
+          container.clientHeight
+        )
+      }
+    };
+
+    this.material = new THREE.ShaderMaterial({
+      uniforms: this.uniforms,
+      vertexShader: `
+        varying vec2 vUv;
+
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec2 uResolution;
+
+        varying vec2 vUv;
+
+        void main() {
+          vec2 uv = vUv;
+
+          vec3 color = vec3(
+            uv.x,
+            uv.y,
+            0.5 + 0.5 * sin(uTime)
+          );
+
+          gl_FragColor = vec4(color, 1.0);
+        }
+      `
+    });
+
+    this.mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      this.material
+    );
+
+    this.scene.add(this.mesh);
+
+    this.clock = new THREE.Clock();
+
+    this.animate();
+  }
+
+  animate = () => {
+    this.animationId = requestAnimationFrame(this.animate);
+
+    this.uniforms.uTime.value = this.clock.getElapsedTime();
+
+    this.renderer.render(this.scene, this.camera);
+  };
+
+  updateShader(fragmentShader) {
+    this.material.fragmentShader = fragmentShader;
+    this.material.needsUpdate = true;
+  }
+
+  resize() {
+    const width = this.container.clientWidth;
+    const height = this.container.clientHeight;
+
+    this.renderer.setSize(width, height);
+
+    this.uniforms.uResolution.value.set(width, height);
+  }
+
+  destroy() {
+    cancelAnimationFrame(this.animationId);
+
+    this.mesh.geometry.dispose();
+    this.material.dispose();
+    this.renderer.dispose();
+
+    this.renderer.domElement.remove();
+  }
+}
+const preview = new ShaderPreview(
+  document.querySelector("#shader-preview")
+);
+export class ShaderEditor {
+  constructor(parent, initialCode = "") {
+    this.view = new EditorView({
+      parent,
+      state: EditorState.create({
+        doc: initialCode,
+        extensions: [
+          basicSetup,
+          glsl(),
+          theme,
+          EditorView.updateListener.of(update => {
+            if (update.docChanged) {
+              this.onChange?.(update.state.doc.toString());
+            }
+          })
+        ]
+      })
+    });
+  }
+
+  getValue() {
+    return this.view.state.doc.toString();
+  }
+
+  setValue(code) {
+    this.view.dispatch({
+      changes: {
+        from: 0,
+        to: this.view.state.doc.length,
+        insert: code
+      }
+    });
+  }
+
+  setOnChange(callback) {
+    this.onChange = callback;
+  }
+
+  destroy() {
+    this.view.destroy();
+  }
+}
 MouseFollower.registerGSAP(gsap);
 const cursor = new MouseFollower({
     speed: 0.3,
   });
 cursor.addState("-fade-out");
-
+const codeEditor = new ShaderEditor(document.querySelector('#shader-editor'),`
+  void main(){
+    gl_FragColor = vec4(1.0)
+  }
+`)
+codeEditor.setOnChange(code => {
+  preview.updateShader(code)
+})
 const rayCast = new THREE.Raycaster()
 let initialMouseXPosition;
 let initialMouseYPosition;
