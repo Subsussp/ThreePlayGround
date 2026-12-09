@@ -222,53 +222,49 @@ export class ShaderPreview {
     this.renderer.render(this.scene, this.camera);
   };
   updateShader(fragmentShader) {
-      const newMaterial = new THREE.ShaderMaterial({
-          uniforms: this.uniforms,
-          vertexShader: this.material.vertexShader,
-          fragmentShader
-      });
+    const result = this.validateShader(fragmentShader);
 
-      const previousMaterial = this.mesh.material;
+    if (!result.success) {
+        return result;
+    }
 
-      this.mesh.material = newMaterial;
+    const previousMaterial = this.mesh.material;
 
-      this.renderer.debug.onShaderError = (
-          gl,
-          program,
-          vertexShader,
-          fragmentShader
-      ) => {
-          const vertexLog = gl.getShaderInfoLog(vertexShader);
-          const fragmentLog = gl.getShaderInfoLog(fragmentShader);
-          const programLog = gl.getProgramInfoLog(program);
+    const newMaterial = new THREE.ShaderMaterial({
+        uniforms: this.uniforms,
+        vertexShader: previousMaterial.vertexShader,
+        fragmentShader
+    });
 
-          console.error({
-              vertexLog,
-              fragmentLog,
-              programLog
-          });
+    this.mesh.material = newMaterial;
+    this.material = newMaterial;
+
+    previousMaterial.dispose();
+
+    return { success: true };
+}
+  validateShader(fragmentShader) {
+      const gl = this.renderer.getContext();
+
+      const shader = gl.createShader(gl.FRAGMENT_SHADER);
+
+      gl.shaderSource(shader, fragmentShader);
+      gl.compileShader(shader);
+
+      const success = gl.getShaderParameter(
+          shader,
+          gl.COMPILE_STATUS
+      );
+
+      const error = gl.getShaderInfoLog(shader);
+
+      gl.deleteShader(shader);
+
+      return {
+          success,
+          error
       };
-
-      this.renderer.compile(this.scene, this.camera);
-
-      const program = newMaterial.program;
-
-      if (!program || !program.diagnostics?.runnable) {
-          this.mesh.material = previousMaterial;
-          newMaterial.dispose();
-
-          return {
-              success: false,
-              error: program?.diagnostics?.programLog || "Shader compilation failed"
-          };
-      }
-
-      this.material = newMaterial;
-      previousMaterial.dispose();
-
-      return { success: true };
   }
-
   resize() {
       const width = this.container.clientWidth;
       const height = this.container.clientHeight;
@@ -4169,14 +4165,12 @@ precision mediump float;
               codeEditor.setOnChange((code)=>{
                 clearTimeout(timeoutShader)
                 timeoutShader = setTimeout(() => {
-                  console.log(  
-                  fragmentShaderPreview.updateShader(code))
+                  fragmentShaderPreview.updateShader(code)
                     objectMaterial[propertyName] = code
                     objectMaterial.needsUpdate = true
 
                 }, 400);
               });
-              console.log(objectMaterial[propertyName]);
               makeWindow(
                 document.querySelector("#shader-preview"),
                 fragmentShaderPreview
