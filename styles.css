@@ -535,28 +535,73 @@ textarea {
 }
 #shader-editor {
   width: 100%;
-  height: 400px;
+  height: 100%;
   overflow: hidden;
   position: absolute;
+  display: none;
   top: 0;
 }
-#shader-preview {
-  position: relative;
-  width: 500px;
-  height: 300px;
-  min-width: 150px;
-  min-height: 150px;
+
+.floating-window {
+    position: fixed;
+    top: 100px;
+    left: 100px;
+
+    width: 500px;
+    height: 320px;
+
+    min-width: 200px;
+    min-height: 150px;
+
+    display: flex;
+    flex-direction: column;
+
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 8px;
+
+    overflow: hidden;
+    z-index: 1000;
 }
 
-.resize-handle {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 14px;
-  height: 14px;
-  cursor: nwse-resize;
+.window-header {
+    height: 36px;
+    min-height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 12px;
+
+    background: #1c1c1c;
+    color: white;
+
+    cursor: move;
+    user-select: none;
 }
 
+#preview-content {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#preview-content canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+#close-preview {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+}
+#shader-preview{
+    display: none;
+}
 #shader-preview canvas {
   display: block;
   width: 100%;

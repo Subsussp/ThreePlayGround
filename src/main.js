@@ -55,6 +55,67 @@ import { glsl } from "@actualwave/codemirror-lang-glsl";
 import {EditorState} from "@codemirror/state";
 // custom cursor when Dragging
 import { Timer } from "three";
+import interact from "interactjs";
+
+export function makeWindow(element, preview) {
+    interact(element)
+        .draggable({
+            allowFrom: ".window-header",
+            ignoreFrom: "button",
+            listeners: {
+                move(event) {
+                    const target = event.target;
+
+                    const x = (parseFloat(target.dataset.x) || 0) + event.dx;
+                    const y = (parseFloat(target.dataset.y) || 0) + event.dy;
+
+                    target.style.transform = `translate(${x}px, ${y}px)`;
+
+                    target.dataset.x = x;
+                    target.dataset.y = y;
+                }
+            }
+        })
+        .resizable({
+            edges: {
+                left: true,
+                right: true,
+                bottom: true,
+                top: true
+            },
+            margin: 10,
+            listeners: {
+                move(event) {
+                    const target = event.target;
+
+                    let x = parseFloat(target.dataset.x) || 0;
+                    let y = parseFloat(target.dataset.y) || 0;
+
+                    x += event.deltaRect.left;
+                    y += event.deltaRect.top;
+
+                    Object.assign(target.style, {
+                        width: `${event.rect.width}px`,
+                        height: `${event.rect.height}px`,
+                        transform: `translate(${x}px, ${y}px)`
+                    });
+
+                    target.dataset.x = x;
+                    target.dataset.y = y;
+
+                    preview.resize();
+                }
+            },
+            modifiers: [
+                interact.modifiers.restrictSize({
+                    min: { width: 200, height: 150 }
+                })
+            ]
+        });
+    document.querySelector("#close-preview").onclick = () => {
+      document.querySelectorAll(".shader-related").forEach((e)=>e.style.display = "none")
+    };
+}
 
 const theme = EditorView.theme({
   "&": {
@@ -89,11 +150,13 @@ const theme = EditorView.theme({
 });
 
 export class ShaderPreview {
-  constructor(container) {
+  constructor(container,codeValue) {
     this.container = container;
     this.resizeObserver = new ResizeObserver(() => {
-      this.resize();
+        this.resize();
     });
+
+    this.resizeObserver.observe(this.container);
 
     this.resizeObserver.observe(this.container);
     this.renderer = new THREE.WebGLRenderer({
@@ -136,24 +199,7 @@ export class ShaderPreview {
           gl_Position = vec4(position, 1.0);
         }
       `,
-      fragmentShader: `
-        uniform float uTime;
-        uniform vec2 uResolution;
-
-        varying vec2 vUv;
-
-        void main() {
-          vec2 uv = vUv;
-
-          vec3 color = vec3(
-            uv.x,
-            uv.y,
-            0.5 + 0.5 * sin(uTime)
-          );
-
-          gl_FragColor = vec4(color, 1.0);
-        }
-      `
+      fragmentShader: codeValue
     });
 
     this.mesh = new THREE.Mesh(
@@ -175,21 +221,62 @@ export class ShaderPreview {
 
     this.renderer.render(this.scene, this.camera);
   };
-
   updateShader(fragmentShader) {
-    this.material.fragmentShader = fragmentShader;
-    this.material.needsUpdate = true;
+      const newMaterial = new THREE.ShaderMaterial({
+          uniforms: this.uniforms,
+          vertexShader: this.material.vertexShader,
+          fragmentShader
+      });
+
+      const previousMaterial = this.mesh.material;
+
+      this.mesh.material = newMaterial;
+
+      this.renderer.debug.onShaderError = (
+          gl,
+          program,
+          vertexShader,
+          fragmentShader
+      ) => {
+          const vertexLog = gl.getShaderInfoLog(vertexShader);
+          const fragmentLog = gl.getShaderInfoLog(fragmentShader);
+          const programLog = gl.getProgramInfoLog(program);
+
+          console.error({
+              vertexLog,
+              fragmentLog,
+              programLog
+          });
+      };
+
+      this.renderer.compile(this.scene, this.camera);
+
+      const program = newMaterial.program;
+
+      if (!program || !program.diagnostics?.runnable) {
+          this.mesh.material = previousMaterial;
+          newMaterial.dispose();
+
+          return {
+              success: false,
+              error: program?.diagnostics?.programLog || "Shader compilation failed"
+          };
+      }
+
+      this.material = newMaterial;
+      previousMaterial.dispose();
+
+      return { success: true };
   }
 
   resize() {
-    const width = this.container.clientWidth;
-    const height = this.container.clientHeight;
+      const width = this.container.clientWidth;
+      const height = this.container.clientHeight;
 
-    if (!width || !height) return;
+      if (!width || !height) return;
 
-    this.renderer.setSize(width, height, false);
-
-    this.uniforms.uResolution.value.set(width, height);
+      this.renderer.setSize(width, height, true);
+      this.uniforms.uResolution.value.set(width, height);
   }
 
   destroy() {
@@ -203,9 +290,7 @@ export class ShaderPreview {
     this.renderer.domElement.remove();
   }
 }
-const preview = new ShaderPreview(
-  document.querySelector("#shader-preview")
-);
+let fragmentShaderPreview;
 export class ShaderEditor {
   constructor(parent, initialCode = "") {
     this.view = new EditorView({
@@ -260,10 +345,10 @@ const codeEditor = new ShaderEditor(document.querySelector('#shader-editor'),`
 `)
 let timeoutShader;
 
-codeEditor.setOnChange(code => {
+codeEditor.setOnChange((code) => {
   clearTimeout(timeoutShader)
   timeoutShader = setTimeout(() => {
-    preview.updateShader(code)
+    fragmentShaderPreview.updateShader(code)
   }, 300);
 })
 const rayCast = new THREE.Raycaster()
@@ -4043,7 +4128,8 @@ precision mediump float;
       if(property[1].type === "vector4"){
 
       }
-      if(property[1].type === "string"){        
+      if(property[1].type === "string"){                
+
         let text = document.createElement('textarea')
         text.addEventListener('keydown',(e)=>{
           e.stopPropagation()   
@@ -4062,6 +4148,43 @@ precision mediump float;
         })
         text.innerText = objectMaterial[propertyName]
         row.appendChild(text)
+        if(propertyName == "fragmentShader"){
+          let previewShader = document.createElement('div')
+          previewShader.innerText = "⦵"
+          previewShader.style.color = "white"
+          previewShader.style.width = "30px"
+          previewShader.style.height = "15px"
+          previewShader.style.scale = "1.5"
+          previewShader.style.display = "flex"
+          previewShader.style.justifyContent = "center"
+          previewShader.style.alignItems = "center"
+          previewShader.addEventListener('click',(e)=>{
+            document.querySelectorAll(".shader-related").forEach((e)=>e.style.display = "block")
+            if(!fragmentShaderPreview){
+              fragmentShaderPreview = new ShaderPreview(
+                document.querySelector("#shader-preview"),
+                objectMaterial[propertyName]
+              );
+              codeEditor.setValue(objectMaterial[propertyName])
+              codeEditor.setOnChange((code)=>{
+                clearTimeout(timeoutShader)
+                timeoutShader = setTimeout(() => {
+                  console.log(  
+                  fragmentShaderPreview.updateShader(code))
+                    objectMaterial[propertyName] = code
+                    objectMaterial.needsUpdate = true
+
+                }, 400);
+              });
+              console.log(objectMaterial[propertyName]);
+              makeWindow(
+                document.querySelector("#shader-preview"),
+                fragmentShaderPreview
+              );
+            }
+          })
+          row.appendChild(previewShader)
+        }
       }
       container.append(row)
     });
