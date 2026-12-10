@@ -470,8 +470,9 @@ async function createEditor(mainscene,initialization,rawObject){
           console.error("Failed to copy:", error);
       }
   });
-  shaderPreview.addEventListener('click',(e)=>{    
-    if(!fragmentShaderPreview && chosenLayer){
+  shaderPreview.addEventListener('click',(e)=>{   
+     
+    if(!fragmentShaderPreview && chosenLayer?.material?.type == "ShaderMaterial"){
       document.querySelectorAll(".shader-related").forEach((e)=>e.style.display = "block")
       fragmentShaderPreview = new ShaderPreview(
         document.querySelector("#shader-preview"),
@@ -2386,14 +2387,14 @@ async function createEditor(mainscene,initialization,rawObject){
 
   };
     let mat2 = new THREE.ShaderMaterial({
-      uniforms: {utime: {value: 0.0}},
+      uniforms: {uTime: {value: 0.0}},
   transparent:true, 
     depthTest: true,
 
   depthWrite: true,
   blending:THREE.NormalBlending,  
   vertexShader: ` 
-    uniform float utime;
+    uniform float uTime;
     void main() {
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       gl_PointSize = 1.0;
@@ -2402,11 +2403,11 @@ async function createEditor(mainscene,initialization,rawObject){
   #ifdef GL_ES
 precision mediump float;
 #endif
-  uniform float utime;
+  uniform float uTime;
 
     void main() {
       vec3 st = gl_FragCoord.xyz;
-      gl_FragColor = vec4(0.3,sin(st.y / 2.0),1.0,sin(st.y * utime)); 
+      gl_FragColor = vec4(0.3,sin(st.y / 2.0),1.0,sin(st.y * uTime)); 
     }
   `})
   let geo = new THREE.PlaneGeometry(20,20,10,10)
@@ -4806,7 +4807,7 @@ animate()`
 
 
     function animate(t){
-      mat2.uniforms.utime.value = t/1000
+      mat2.uniforms.uTime.value = t/1000
       animationId = requestAnimationFrame(animate)
       if (controls) {
           controls.update();
@@ -4989,6 +4990,8 @@ animate()`
       }
       if(e.code == "Backspace"){
         if(chosenLayer && chosenLayer.uuid !== mainScene.uuid && chosenLayer.uuid !== mainCamera.uuid ){
+          document.querySelectorAll(".shader-related").forEach((e)=>e.style.display = "none")
+
           TC.detach()
           hideTransformAndSelectionBox()
           let chosenHtmlLayer = layerContainer.querySelectorAll(`[data-uuid="${chosenLayer.uuid}"]`)
