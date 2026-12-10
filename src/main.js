@@ -163,8 +163,6 @@ export class ShaderPreview {
     });
 
     this.resizeObserver.observe(this.container);
-
-    this.resizeObserver.observe(this.container);
     this.renderer = new THREE.WebGLRenderer({
       antialias: false,
       alpha: false,
@@ -4033,6 +4031,7 @@ precision mediump float;
       row.classList.add('removeable')
       let keyElement = createKeyElement(propertyName)
       row.appendChild(keyElement)
+      
       if(property[1].type === "color"){
         if(!initialize)propValue = '#' + propValue.getHexString()
         let color = createColorInput(propValue)
