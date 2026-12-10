@@ -445,6 +445,7 @@ async function createEditor(mainscene,initialization,rawObject){
   let codecont = document.getElementById('language-jsContain');
   let vertexEdit = document.getElementById('vertexEditing');
   let showHelpers = document.getElementById('showHelpers');
+  let shaderPreview = document.getElementById('shaderPreview');
   let fullScreen = document.getElementById('fullScreen');
   let save = document.getElementById('save');
   const contextMenu = document.querySelector('#contextMenu');
@@ -471,7 +472,32 @@ async function createEditor(mainscene,initialization,rawObject){
           console.error("Failed to copy:", error);
       }
   });
-  
+  shaderPreview.addEventListener('click',(e)=>{
+    
+    document.querySelectorAll(".shader-related").forEach((e)=>e.style.display = "block")
+    console.log(chosenLayer);
+    
+    if(!fragmentShaderPreview && chosenLayer){
+      fragmentShaderPreview = new ShaderPreview(
+        document.querySelector("#shader-preview"),
+        chosenLayer.material.fragmentShader
+      );
+      codeEditor.setValue(chosenLayer.material.fragmentShader)
+      codeEditor.setOnChange((code)=>{
+        clearTimeout(timeoutShader)
+        timeoutShader = setTimeout(() => {
+          fragmentShaderPreview.updateShader(code)
+            chosenLayer.material.fragmentShader = code
+            objectMaterial.needsUpdate = true
+
+        }, 400);
+      });
+      makeWindow(
+        document.querySelector("#shader-preview"),
+        fragmentShaderPreview
+      );
+    }
+  })
   newbutton.addEventListener('click',(e)=>{
     disposeEverything()
     saveSceneState()
