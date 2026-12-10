@@ -127,9 +127,15 @@ const theme = EditorView.theme({
 
   ".cm-content": {
     fontFamily: "monospace",
-    caretColor: "#fff"
+    caretColor: "#fff !important",
+  },
+  ".cm-cursor, .cm-dropCursor": {
+    borderLeft: "2px solid #ffffff !important"
   },
 
+  ".cm-cursor": {
+    borderLeftColor: "#ffffff !important"
+  },
   ".cm-gutters": {
     backgroundColor: "#111",
     color: "#555",
@@ -141,7 +147,7 @@ const theme = EditorView.theme({
   },
 
   ".cm-activeLineGutter": {
-    backgroundColor: "#ffffff08"
+    backgroundColor: "#ff000008"
   },
 
   "&.cm-focused": {
@@ -484,7 +490,7 @@ async function createEditor(mainscene,initialization,rawObject){
         timeoutShader = setTimeout(() => {
           fragmentShaderPreview.updateShader(code)
             chosenLayer.material.fragmentShader = code
-            objectMaterial.needsUpdate = true
+            chosenLayer.material.needsUpdate = true
 
         }, 400);
       });
@@ -492,6 +498,8 @@ async function createEditor(mainscene,initialization,rawObject){
         document.querySelector("#shader-preview"),
         fragmentShaderPreview
       );
+    }else{
+      document.querySelectorAll(".shader-related").forEach((e)=>e.style.display = "block")
     }
   })
   newbutton.addEventListener('click',(e)=>{
@@ -4989,8 +4997,7 @@ animate()`
         holdingAlt = true
       }
       if(e.code == "Backspace"){
-        if(chosenLayer && chosenLayer.uuid !== mainScene.uuid && chosenLayer.uuid !== mainCamera.uuid ){
-          document.querySelectorAll(".shader-related").forEach((e)=>e.style.display = "none")
+        if(chosenLayer && chosenLayer.uuid !== mainScene.uuid && chosenLayer.uuid !== mainCamera.uuid && (document.querySelector('#shader-editor').style.display == "none" || document.querySelector('#shader-editor').style.display == "" )){
 
           TC.detach()
           hideTransformAndSelectionBox()
