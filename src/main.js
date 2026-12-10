@@ -475,7 +475,6 @@ async function createEditor(mainscene,initialization,rawObject){
   shaderPreview.addEventListener('click',(e)=>{
     
     document.querySelectorAll(".shader-related").forEach((e)=>e.style.display = "block")
-    console.log(chosenLayer);
     
     if(!fragmentShaderPreview && chosenLayer){
       fragmentShaderPreview = new ShaderPreview(
