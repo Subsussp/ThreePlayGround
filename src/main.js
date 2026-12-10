@@ -2394,6 +2394,7 @@ async function createEditor(mainscene,initialization,rawObject){
   };
     let mat2 = new THREE.ShaderMaterial({
       uniforms: {uTime: {value: 0.0}},
+      side:THREE.DoubleSide,
   transparent:true, 
     depthTest: true,
 
@@ -2416,6 +2417,299 @@ precision mediump float;
       gl_FragColor = vec4(0.3,sin(st.y / 2.0),1.0,sin(st.y * uTime)); 
     }
   `})
+  let smat = mat2.clone()
+  smat.vertexShader = `varying vec2 vUv;
+
+void main() {
+    vUv = uv;
+
+    gl_Position = projectionMatrix
+        * modelViewMatrix
+        * vec4(position, 1.0);
+}`
+  smat.fragmentShader = `uniform float uTime;
+
+varying vec2 vUv;
+
+#define PI 3.14159265359
+
+float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+
+    f = f * f * (3.0 - 2.0 * f);
+
+    return mix(
+        mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+        f.y
+    );
+}
+
+float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+
+    for (int i = 0; i < 6; i++) {
+        v += noise(p) * a;
+        p *= 2.0;
+        a *= 0.5;
+    }
+
+    return v;
+}
+
+void main() {
+    vec2 uv = vUv - 0.5;
+    uv *= 3.0;
+
+    float t = uTime * 0.2;
+
+    float n = fbm(uv * 2.0 + t);
+    float n2 = fbm(uv * 3.0 - t * 1.5 + n);
+
+    vec2 p = uv;
+
+    p += vec2(
+        sin(p.y * 3.0 + t * 2.0),
+        cos(p.x * 3.0 - t)
+    ) * 0.3;
+
+    float d = length(p);
+
+    float wave = sin(
+        d * 9.0 -
+        n * 8.0 +
+        n2 * 5.0 -
+        t * 5.0
+    );
+
+    float pattern = smoothstep(-0.3, 0.8, wave);
+
+    vec3 c1 = vec3(0.015, 0.008, 0.045);
+    vec3 c2 = vec3(0.25, 0.035, 0.55);
+    vec3 c3 = vec3(0.0, 0.65, 0.75);
+    vec3 c4 = vec3(0.95, 0.12, 0.4);
+
+    vec3 color = mix(c1, c2, n);
+    color = mix(color, c3, pattern * n2);
+    color = mix(color, c4, smoothstep(0.5, 1.0, n));
+
+    float veins = pow(
+        abs(sin(wave * 3.0 + n2 * 5.0)),
+        12.0
+    );
+
+    color += veins * vec3(0.2, 0.65, 0.85);
+
+    float glow = exp(-d * 1.2);
+
+    color += glow * vec3(0.08, 0.025, 0.2);
+
+    color *= 1.0 - smoothstep(1.0, 2.0, d);
+
+    gl_FragColor = vec4(color, 1.0);
+}`
+  let vmat = mat2.clone()
+  vmat.vertexShader = `varying vec2 vUv;
+
+void main() {
+    vUv = uv;
+
+    gl_Position = projectionMatrix
+        * modelViewMatrix
+        * vec4(position, 1.0);
+}`
+  vmat.fragmentShader = `uniform float uTime;
+varying vec2 vUv;
+
+#define PI 3.14159265359
+
+float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float particles(vec2 uv, float scale) {
+    vec2 gv = fract(uv * scale) - 0.5;
+    vec2 id = floor(uv * scale);
+
+    float rnd = hash(id);
+    float size = 0.015 + rnd * 0.035;
+
+    return smoothstep(size, 0.0, length(gv));
+}
+
+void main() {
+    vec2 uv = vUv - 0.5;
+    uv *= 2.0;
+
+    float t = uTime * 0.25;
+
+    float r = length(uv);
+    float a = atan(uv.y, uv.x);
+
+    float spiral = a + r * 8.0 - t * 3.0;
+
+    vec2 p = vec2(
+        cos(spiral),
+        sin(spiral)
+    ) * r;
+
+    float distortion = sin(r * 18.0 - t * 5.0);
+
+    p *= 1.0 + distortion * 0.08;
+
+    float field = exp(-abs(sin(spiral * 3.0 + r * 5.0)) * 4.0);
+
+    float core = exp(-r * 9.0);
+
+    float dust = particles(
+        uv + vec2(t * 0.2, -t * 0.1),
+        100.0
+    );
+
+    float stars = particles(
+        uv * 1.4 + p * 0.3,
+        180.0
+    );
+
+    float energy = field * exp(-r * 1.5);
+
+    vec3 color = vec3(0.005, 0.003, 0.02);
+
+    color += energy * vec3(0.25, 0.05, 0.9);
+    color += energy * energy * vec3(0.1, 0.5, 1.0);
+
+    color += core * vec3(0.8, 0.3, 1.0);
+
+    color += dust * vec3(0.3, 0.7, 1.0);
+    color += stars * vec3(0.8, 0.5, 1.0);
+
+    float rings = pow(
+        max(0.0, sin(r * 35.0 - t * 8.0)),
+        18.0
+    );
+
+    color += rings * exp(-r * 2.0) * vec3(0.3, 0.5, 1.0);
+
+    color *= 1.0 - smoothstep(0.5, 1.4, r);
+
+    gl_FragColor = vec4(color, 1.0);
+}`
+  let dmat = mat2.clone()
+  dmat.vertexShader = `varying vec2 vUv;
+
+void main() {
+    vUv = uv;
+
+    gl_Position = projectionMatrix
+        * modelViewMatrix
+        * vec4(position, 1.0);
+}`
+  dmat.fragmentShader = `uniform float uTime;
+varying vec2 vUv;
+
+float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+
+    f = f * f * (3.0 - 2.0 * f);
+
+    return mix(
+        mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+        f.y
+    );
+}
+
+float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+
+    for (int i = 0; i < 6; i++) {
+        v += noise(p) * a;
+        p = p * 2.0 + 17.1;
+        a *= 0.5;
+    }
+
+    return v;
+}
+
+float particleField(vec2 uv, float scale) {
+    vec2 p = uv * scale;
+    vec2 id = floor(p);
+    vec2 f = fract(p) - 0.5;
+
+    float rnd = hash(id);
+    float d = length(f);
+
+    float radius = 0.025 + rnd * 0.035;
+
+    return smoothstep(radius, 0.0, d) * step(0.94, rnd);
+}
+
+void main() {
+    vec2 uv = (vUv - 0.5) * 2.0;
+
+    float t = uTime * 0.3;
+
+    vec2 p = uv;
+
+    float n1 = fbm(p * 3.0 + t);
+    float n2 = fbm(p * 5.0 - t * 1.4);
+
+    p += vec2(
+        sin(p.y * 4.0 + t * 2.0),
+        cos(p.x * 4.0 - t * 1.5)
+    ) * 0.2;
+
+    p += (n1 - 0.5) * 0.6;
+
+    float turbulence = fbm(p * 6.0 + n2 * 3.0);
+
+    float filaments = pow(
+        abs(sin(turbulence * 35.0 + n1 * 12.0)),
+        8.0
+    );
+
+    float energy = exp(-abs(n1 - 0.5) * 5.0);
+
+    float particles1 = particleField(
+        uv + vec2(t * 0.15, t * 0.08),
+        90.0
+    );
+
+    float particles2 = particleField(
+        uv - vec2(t * 0.1, t * 0.2),
+        150.0
+    );
+
+    vec3 color = vec3(0.005, 0.003, 0.02);
+
+    color += energy * vec3(0.35, 0.02, 0.65);
+    color += filaments * vec3(0.05, 0.5, 0.9);
+    color += turbulence * vec3(0.4, 0.05, 0.5);
+
+    color += particles1 * vec3(0.2, 0.8, 1.0);
+    color += particles2 * vec3(1.0, 0.3, 0.7);
+
+    color += pow(energy, 3.0) * vec3(0.2, 0.3, 0.8);
+
+    float vignette = 1.0 - smoothstep(0.5, 1.4, length(uv));
+
+    color *= vignette;
+
+    gl_FragColor = vec4(color, 1.0);
+}`
+
   let geo = new THREE.PlaneGeometry(20,20,10,10)
   const customPresets = {
     sprite: {
@@ -2426,7 +2720,28 @@ precision mediump float;
     },
     plane: {
       mesh: new THREE.Mesh(geo,mat2)
-    }
+    },
+    plane2:{
+      mesh:
+      new THREE.Mesh(
+        new THREE.PlaneGeometry(2, 2),
+        smat
+      )
+  },
+    plane3:{
+      mesh:
+      new THREE.Mesh(
+        new THREE.PlaneGeometry(2, 2),
+        vmat
+      )
+  },
+    plane4:{
+      mesh:
+      new THREE.Mesh(
+        new THREE.PlaneGeometry(2, 2),
+        dmat
+      )
+  }
   }
 
   let panel = {
@@ -4815,6 +5130,9 @@ animate()`
 
     function animate(t){
       mat2.uniforms.uTime.value = t/1000
+      smat.uniforms.uTime.value = t/1000
+      vmat.uniforms.uTime.value = t/1000
+      dmat.uniforms.uTime.value = t/1000
       animationId = requestAnimationFrame(animate)
       if (controls) {
           controls.update();
