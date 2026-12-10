@@ -4181,7 +4181,7 @@ precision mediump float;
     window.localStorage.setItem('setting',JSON.stringify(settings))
     saveSceneState()
   }
-  function SelectLayerVisual(){
+  function SelectLayerVisual(){    
     MultipleSelectedLayersUuids.forEach((uuid)=>{      
       let htmlLayer = layerControl.querySelector(`[data-uuid="${uuid}"]`)
       htmlLayer && handleActivation(htmlLayer)
@@ -5025,7 +5025,8 @@ animate()`
         TC.setMode('scale')
       }
       if(e.code =="ArrowUp"){
-        if(chosenLayer && (document.querySelector('#shader-editor').style.display == "none")){
+        if(chosenLayer && (document.querySelector('#shader-editor').style.display == "none" || document.querySelector('#shader-editor').style.display == "" )){
+
           let element =  layerControl.querySelector(`[data-uuid="${chosenLayer.uuid}"]`)
           let previousUuid ;      
           if(element?.parentElement?.previousElementSibling?.classList.contains('layer') && !element.previousElementSibling ){
@@ -5036,6 +5037,12 @@ animate()`
           if(previousUuid){
             let previousObject = MainRealscene.getObjectByProperty('uuid',previousUuid)          
             chosenLayer = previousObject
+            if(chosenLayer !== mainScene && chosenLayer !== mainCamera){
+              handleTranformControlsAndBoxHelper(chosenLayer)
+            }
+            MultipleSelectedLayers =[previousObject] 
+            MultipleSelectedLayersUuids =[previousObject.uuid] 
+
             SelectLayerVisual()
           }
           mainInit('main')
@@ -5044,9 +5051,11 @@ animate()`
       }
       if(e.code =="ArrowDown"){
         
-        if(chosenLayer && (document.querySelector('#shader-preview').style.display == "none")){
+        if(chosenLayer && (document.querySelector('#shader-editor').style.display == "none" || document.querySelector('#shader-editor').style.display == "" )){
+          
           let element =  layerControl.querySelector(`[data-uuid="${chosenLayer.uuid}"]`)
           let nextUuid ;      
+
           if(element.nextElementSibling == layerContainer){
             nextUuid = element.nextElementSibling.firstElementChild?.dataset?.uuid    
           }else{
@@ -5055,6 +5064,11 @@ animate()`
           if(nextUuid){
             let nextObject = MainRealscene.getObjectByProperty('uuid',nextUuid)          
             chosenLayer = nextObject
+            if(chosenLayer !== mainScene && chosenLayer !== mainCamera){
+              handleTranformControlsAndBoxHelper(chosenLayer)
+            }
+            MultipleSelectedLayers =[nextObject] 
+            MultipleSelectedLayersUuids =[nextObject.uuid] 
             SelectLayerVisual()
           }
           mainInit('main')
