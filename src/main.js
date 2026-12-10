@@ -548,6 +548,25 @@ async function createEditor(mainscene,initialization,rawObject){
         exporter.parse(copyOfChildren,function (result){
           saveBuffer(exportFileExtention == 'GLTF' ? JSON.stringify(result, null, 2) : result, `scene.${element.target.innerText}`)
         })
+      }else if(exportFileExtention.toLowerCase() == 'stl' || exportFileExtention.toLowerCase() == 'stl' ){
+        //stl exporter
+      }
+      else if(exportFileExtention.toLowerCase() == 'ply' || exportFileExtention.toLowerCase() == 'ply' ){
+        const { PLYExporter }= await import('three/addons/exporters/PLYExporter.js');
+        let exporter = new PLYExporter();
+        const copyOfChildren = mainScene.children.filter((child) => {
+            return !(
+                child?.isTransformControls ||
+                child.name === "TransformControlsHelper" ||
+                child?.userData?.isVertexNormalsHelper
+            );
+        });
+        exporter.parse(copyOfChildren,function (result){
+          saveBuffer(exportFileExtention == 'GLTF' ? JSON.stringify(result, null, 2) : result, `scene.${element.target.innerText}`)
+        })
+      }
+      else if(exportFileExtention.toLowerCase() == 'obj' || exportFileExtention.toLowerCase() == 'obj' ){
+
       }
 
     })
