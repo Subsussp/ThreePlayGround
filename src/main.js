@@ -12,9 +12,6 @@ import { PLYLoader } from 'three/addons/loaders/PLYLoader.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
-import { STLExporter } from 'three/addons/exporters/STLExporter.js';
-import { PLYExporter } from 'three/addons/exporters/PLYExporter.js';
-import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
 import { ColladaLoader } from 'three/addons/loaders/ColladaLoader.js';
 import { USDLoader } from 'three/addons/loaders/USDLoader.js';
 
@@ -546,26 +543,51 @@ async function createEditor(mainscene,initialization,rawObject){
             );
         });
         exporter.parse(copyOfChildren,function (result){
-          saveBuffer(exportFileExtention == 'GLTF' ? JSON.stringify(result, null, 2) : result, `scene.${element.target.innerText}`)
+          saveBuffer(exportFileExtention == 'GLTF' ? JSON.stringify(result, null, 2) : result, `scene.${element.target.innerText.toLowerCase()}`)
         })
       }else if(exportFileExtention.toLowerCase() == 'stl' || exportFileExtention.toLowerCase() == 'stl' ){
         //stl exporter
-      }
-      else if(exportFileExtention.toLowerCase() == 'ply' || exportFileExtention.toLowerCase() == 'ply' ){
-        const { PLYExporter }= await import('three/addons/exporters/PLYExporter.js');
-        let exporter = new PLYExporter();
-        const copyOfChildren = mainScene.children.filter((child) => {
+        const { STLExporter }= await import('three/addons/exporters/STLExporter.js');
+        let exporter = new STLExporter();
+        let newScene = mainScene.clone()
+        newScene.children = [...(mainScene.children.filter((child) => {
             return !(
                 child?.isTransformControls ||
                 child.name === "TransformControlsHelper" ||
                 child?.userData?.isVertexNormalsHelper
             );
-        });
-        exporter.parse(copyOfChildren,function (result){
-          saveBuffer(exportFileExtention == 'GLTF' ? JSON.stringify(result, null, 2) : result, `scene.${element.target.innerText}`)
+        }))]
+        const result = exporter.parse(newScene,{binary:true})
+        saveBuffer(exportFileExtention == 'GLTF' ? JSON.stringify(result, null, 2) : result, `scene.${element.target.innerText.toLowerCase()}`)
+      }
+      else if(exportFileExtention.toLowerCase() == 'ply' || exportFileExtention.toLowerCase() == 'ply' ){
+        const { PLYExporter }= await import('three/addons/exporters/PLYExporter.js');
+        let exporter = new PLYExporter();
+        let newScene = mainScene.clone()
+        newScene.children = [...(mainScene.children.filter((child) => {
+            return !(
+                child?.isTransformControls ||
+                child.name === "TransformControlsHelper" ||
+                child?.userData?.isVertexNormalsHelper
+            );
+        }))]
+        exporter.parse(newScene,function (result){
+          saveBuffer(exportFileExtention == 'GLTF' ? JSON.stringify(result, null, 2) : result, `scene.${element.target.innerText.toLowerCase()}`)
         })
       }
       else if(exportFileExtention.toLowerCase() == 'obj' || exportFileExtention.toLowerCase() == 'obj' ){
+        const { OBJExporter }= await import('three/addons/exporters/OBJExporter.js');
+        let exporter = new OBJExporter();
+        let newScene = mainScene.clone()
+        newScene.children = [...(mainScene.children.filter((child) => {
+            return !(
+                child?.isTransformControls ||
+                child.name === "TransformControlsHelper" ||
+                child?.userData?.isVertexNormalsHelper
+            );
+        }))]
+        let result = exporter.parse(newScene)
+        saveBuffer(exportFileExtention == 'GLTF' ? JSON.stringify(result, null, 2) : result, `scene.${element.target.innerText.toLowerCase()}`)
 
       }
 
@@ -682,6 +704,9 @@ async function createEditor(mainscene,initialization,rawObject){
     MeshBasicMaterial:{
       args:[{color:'white',visible:true}]
     },
+    ShaderMaterial:{
+      args:[{visible:true}]
+    },
     MeshDepthMaterial:{
       args:[{
       depthPacking: THREE.RGBADepthPacking
@@ -734,6 +759,7 @@ async function createEditor(mainscene,initialization,rawObject){
   } ],
       Line:true
     },
+
   }
   const materialProperties = {
 
@@ -3356,15 +3382,20 @@ void main() {
               }
               document.body.style.cursor = "cell";
               let intersectObj = intersectObjs[0].object
-              const hex = intersectObj.material.color.getHex();
+              
+              const hex = intersectObj.material?.color?.getHex() || 0;
               if (hex != 0xb30907){
                 color = hex
               }
-              intersectObj.material.color.set(0xb30907) 
+              if(intersectObj.material?.color){
+                intersectObj.material.color.set(0xb30907) 
+              }
               intersectedObject = intersectObj  
             }else if(intersectObjs.length < 1){
-              if(intersectedObject){              
-                intersectedObject.material.color.set(color)
+              if(intersectedObject){            
+                if(intersectedObject.material?.color){
+                  intersectedObject.material.color.set(color)
+                }  
                 intersectedObject = null  
               }
              document.body.style.cursor !== "grabbing" && (document.body.style.cursor = "grabbing")
@@ -3393,6 +3424,7 @@ void main() {
             const light = new THREE[objects[i]](...lights[objects[i]].mainArgs);
             obj=light;
             chosenLayer = obj
+
             let geometry = new THREE.SphereGeometry(2,4,2)
             let material = new THREE.MeshBasicMaterial({color: 'white',visible:false})
             let picker = new THREE.Mesh(geometry,material)
@@ -3465,6 +3497,8 @@ void main() {
             }
 
           }
+          MultipleSelectedLayers = [chosenLayer]
+          MultipleSelectedLayersUuids = [chosenLayer.uuid]
             mainScene.add(obj)
             settings.openPanelOnChange && mainInit()
           }
@@ -5116,7 +5150,7 @@ animate()`
             if(e.material){
              e.material.wireframe = settings.wireframe
             }
-            chosenLayer = e
+            chosenLayer = e       
             mainScene.add(e)
           })
           break; 
@@ -5207,6 +5241,8 @@ animate()`
           break;
       }
     }
+    MultipleSelectedLayers = [chosenLayer]
+    MultipleSelectedLayersUuids = [chosenLayer.uuid]
     e.target.value = ''
   }
   function enterFullScreen() {
@@ -5993,6 +6029,8 @@ composer.addPass( outputPass );
         MultipleSelectedLayers = []
         MultipleSelectedLayersUuids = []
         chosenLayer = group
+        MultipleSelectedLayers = [chosenLayer]
+        MultipleSelectedLayersUuids = [chosenLayer.uuid]
         hideTransformAndSelectionBox()
         removeAllActiveClass()
 
@@ -6114,6 +6152,8 @@ composer.addPass( outputPass );
     mainComposer = null
     effectsNames = []
     chosenLayer = null
+    MultipleSelectedLayers = []
+    MultipleSelectedLayersUuids = []
     let childrenToRemove = []
     document.getElementById('panelContainer') && document.getElementById('panelContainer').remove()
     hideTransformAndSelectionBox()  
