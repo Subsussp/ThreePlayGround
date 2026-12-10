@@ -2709,6 +2709,150 @@ void main() {
 
     gl_FragColor = vec4(color, 1.0);
 }`
+  let omat = mat2.clone()
+  omat.vertexShader = `varying vec2 vUv;
+
+void main() {
+    vUv = uv;
+
+    gl_Position = projectionMatrix
+        * modelViewMatrix
+        * vec4(position, 1.0);
+}`
+  omat.fragmentShader = `uniform float uTime;
+varying vec2 vUv;
+
+#define PI 3.14159265359
+
+float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+
+    f = f * f * (3.0 - 2.0 * f);
+
+    return mix(
+        mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+        f.y
+    );
+}
+
+float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+
+    for (int i = 0; i < 5; i++) {
+        v += noise(p) * a;
+        p *= 2.0;
+        a *= 0.5;
+    }
+
+    return v;
+}
+
+float particleLayer(vec2 uv, float scale, float threshold) {
+    vec2 p = uv * scale;
+    vec2 id = floor(p);
+    vec2 gv = fract(p) - 0.5;
+
+    float rnd = hash(id);
+
+    gv += (vec2(
+        hash(id + 13.1),
+        hash(id + 71.7)
+    ) - 0.5) * 0.7;
+
+    float d = length(gv);
+
+    float radius = 0.008 + rnd * 0.025;
+
+    float particle = smoothstep(radius, 0.0, d);
+
+    return particle * step(threshold, rnd);
+}
+
+void main() {
+    vec2 uv = (vUv - 0.5) * 2.0;
+
+    float t = uTime * 0.12;
+
+    float r = length(uv);
+    float a = atan(uv.y, uv.x);
+
+    // Organic flowing distortion
+    vec2 p = uv;
+
+    float n1 = fbm(p * 2.5 + t);
+    float n2 = fbm(p * 4.0 - t * 0.7);
+
+    p += vec2(
+        sin(p.y * 3.0 + t),
+        cos(p.x * 3.0 - t)
+    ) * 0.16;
+
+    p += (n1 - 0.5) * 0.35;
+
+    // Flowing particle streams
+    float flow = sin(
+        a * 5.0 +
+        r * 12.0 -
+        t * 5.0 +
+        n1 * 8.0
+    );
+
+    float streams = exp(-abs(flow) * 9.0);
+
+    // Multiple particle scales
+    float dust = particleLayer(
+        uv + vec2(t * 0.15, -t * 0.08),
+        90.0,
+        0.65
+    );
+
+    float stars = particleLayer(
+        uv + p * 0.25,
+        155.0,
+        0.88
+    );
+
+    float fineDust = particleLayer(
+        uv - vec2(t * 0.08, t * 0.12),
+        220.0,
+        0.94
+    );
+
+    // Silver luminous filaments
+    float filaments = pow(
+        abs(sin(n2 * 28.0 + n1 * 14.0)),
+        16.0
+    );
+
+    filaments *= exp(-r * 1.2);
+
+    // Elegant monochromatic palette
+    vec3 color = vec3(0.003, 0.003, 0.004);
+
+    color += streams * vec3(0.18, 0.18, 0.19);
+    color += filaments * vec3(0.35, 0.35, 0.37);
+
+    color += dust * vec3(0.35, 0.35, 0.38);
+    color += stars * vec3(0.85, 0.85, 0.9);
+    color += fineDust * vec3(0.55, 0.55, 0.58);
+
+    // Soft central illumination
+    float glow = exp(-r * 2.5);
+
+    color += glow * 0.035;
+
+    // Subtle vignette
+    color *= 1.0 - smoothstep(0.5, 1.5, r);
+
+    gl_FragColor = vec4(color, 1.0);
+}`
 
   let geo = new THREE.PlaneGeometry(20,20,10,10)
   const customPresets = {
@@ -2741,12 +2885,16 @@ void main() {
         new THREE.PlaneGeometry(2, 2),
         dmat
       )
+  },
+    plane5:{
+      mesh:
+      new THREE.Mesh(
+        new THREE.PlaneGeometry(2, 2),
+        omat
+      )
   }
   }
 
-  let panel = {
-    width: 450
-  }
   function hideAllExtraOptions(){
     sceneSetting.background?.color && (sceneSetting.background.color.style.display = 'none')
     sceneSetting.background?.textureHtmlElement && (sceneSetting.background.textureHtmlElement.style.display = 'none')
@@ -5132,6 +5280,7 @@ animate()`
       mat2.uniforms.uTime.value = t/1000
       smat.uniforms.uTime.value = t/1000
       vmat.uniforms.uTime.value = t/1000
+      omat.uniforms.uTime.value = t/1000
       dmat.uniforms.uTime.value = t/1000
       animationId = requestAnimationFrame(animate)
       if (controls) {
