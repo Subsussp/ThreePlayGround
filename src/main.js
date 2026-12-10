@@ -5068,7 +5068,6 @@ animate()`
     if(object.children.length > 0 &&!fixed){
 
       let collapse = layer.querySelector('.yes')
-      console.log(collapse);
       collapse?.addEventListener('click',(e)=>{      
       
         if(e.target.classList.contains('yeye')){
