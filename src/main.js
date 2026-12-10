@@ -197,8 +197,6 @@ export class ShaderPreview {
           
           const y = (e.clientY - rect.top);
           this.uniforms.uMouse.value.set(x,y)
-          console.log(x);
-          console.log(y);
           
       }
     this.material = new THREE.ShaderMaterial({
@@ -472,11 +470,9 @@ async function createEditor(mainscene,initialization,rawObject){
           console.error("Failed to copy:", error);
       }
   });
-  shaderPreview.addEventListener('click',(e)=>{
-    
-    document.querySelectorAll(".shader-related").forEach((e)=>e.style.display = "block")
-    
+  shaderPreview.addEventListener('click',(e)=>{    
     if(!fragmentShaderPreview && chosenLayer){
+      document.querySelectorAll(".shader-related").forEach((e)=>e.style.display = "block")
       fragmentShaderPreview = new ShaderPreview(
         document.querySelector("#shader-preview"),
         chosenLayer.material.fragmentShader
@@ -4747,6 +4743,7 @@ animate()`
 
     mainRenderer.setSize(window.innerWidth,window.innerHeight)
     mainRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    mainRenderer.domElement.id = 'THECANVAS'
     appElement.appendChild(mainRenderer.domElement)
 
 
@@ -4925,46 +4922,47 @@ animate()`
 
     // Event Listeners
     window.addEventListener("mouseup",(e)=>{
-      
-      if(isDraggingTransformControls && document.getElementById('optionMenu').getBoundingClientRect().x > e.clientX){
-        let x = (e.clientX / (window.innerWidth / 2) - 1 )
-        let y = -(e.clientY / (window.innerHeight / 2) - 1 )
-        rayCast.setFromCamera(new THREE.Vector2(x,y),mainCamera)
-        let filters = [];
-        mainScene.traverseVisible((child)=>{
-          if((child.type == 'Mesh' || child?.isLight || child.name == 'picker') && (!child?.userData.isLightHelper && !child.isTransformControlsRoot && !child?.type.includes("Grid") && !child?.type.includes("Axes"))){
-            filters.push(child)
-          }
-        })
-        let intersectObj = rayCast.intersectObjects(filters,false)
-        if(intersectObj.length > 0 ){
-          let mesh = intersectObj[0].object
-          if(mesh.userData.object !== undefined){
-            chosenLayer = mainScene.getObjectByProperty('uuid', mesh.userData.object )
-          }else{
-            chosenLayer = mesh
-          }
-          if(holdingAlt && !MultipleSelectedLayersUuids.includes(chosenLayer.uuid)){
-            MultipleSelectedLayers.push(chosenLayer)
-            MultipleSelectedLayersUuids.push(chosenLayer.uuid)
-          }else{
-            MultipleSelectedLayers= [chosenLayer]
-            MultipleSelectedLayersUuids= [chosenLayer.uuid]
+      if(e.target.id == "THECANVAS"){
+        if(isDraggingTransformControls && document.getElementById('optionMenu').getBoundingClientRect().x > e.clientX){
+          let x = (e.clientX / (window.innerWidth / 2) - 1 )
+          let y = -(e.clientY / (window.innerHeight / 2) - 1 )
+          rayCast.setFromCamera(new THREE.Vector2(x,y),mainCamera)
+          let filters = [];
+          mainScene.traverseVisible((child)=>{
+            if((child.type == 'Mesh' || child?.isLight || child.name == 'picker') && (!child?.userData.isLightHelper && !child.isTransformControlsRoot && !child?.type.includes("Grid") && !child?.type.includes("Axes"))){
+              filters.push(child)
+            }
+          })
+          let intersectObj = rayCast.intersectObjects(filters,false)
+          if(intersectObj.length > 0 ){
+            let mesh = intersectObj[0].object
+            if(mesh.userData.object !== undefined){
+              chosenLayer = mainScene.getObjectByProperty('uuid', mesh.userData.object )
+            }else{
+              chosenLayer = mesh
+            }
+            if(holdingAlt && !MultipleSelectedLayersUuids.includes(chosenLayer.uuid)){
+              MultipleSelectedLayers.push(chosenLayer)
+              MultipleSelectedLayersUuids.push(chosenLayer.uuid)
+            }else{
+              MultipleSelectedLayers= [chosenLayer]
+              MultipleSelectedLayersUuids= [chosenLayer.uuid]
 
-          }
-          hideTransformAndSelectionBox()
-          handleTranformControlsAndBoxHelper(chosenLayer)
-          objectContainer.classList.remove('grid-layout')
-          mainInit()
+            }
+            hideTransformAndSelectionBox()
+            handleTranformControlsAndBoxHelper(chosenLayer)
+            objectContainer.classList.remove('grid-layout')
+            mainInit()
 
-          saveSceneState()
-          updateInfo()
-        }else if(intersectObj.length < 1 && !holdingAlt){
-          chosenLayer = null
-          MultipleSelectedLayers = []
-          MultipleSelectedLayersUuids = []
-          hideTransformAndSelectionBox()
-          removeAllActiveClass()
+            saveSceneState()
+            updateInfo()
+          }else if(intersectObj.length < 1 && !holdingAlt){
+            chosenLayer = null
+            MultipleSelectedLayers = []
+            MultipleSelectedLayersUuids = []
+            hideTransformAndSelectionBox()
+            removeAllActiveClass()
+          }
         }
       }
     })
