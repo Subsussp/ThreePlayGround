@@ -5517,8 +5517,24 @@ animate()`
         holdingAlt = true
       }
       if(e.code == "Backspace"){
-        if(chosenLayer && chosenLayer.uuid !== mainScene.uuid && chosenLayer.uuid !== mainCamera.uuid && (document.querySelector('#shader-editor').style.display == "none" || document.querySelector('#shader-editor').style.display == "" )){
+        if(chosenEffect){
+          let effectIndex = mainComposer.passes.indexOf(chosenEffect) 
+          let abs = sceneEffects.indexOf(chosenEffect) 
+          
+          effectsNames.splice(effectIndex,1)
+          console.log(abs);
+          console.log(effectIndex);
+          console.log(sceneEffects);
+          if((effectIndex) !== -1){
+            sceneEffects.splice(abs,1)
+            mainComposer.passes.splice((effectIndex),1)
+          }
+          chosenEffect = null
 
+          saveSceneState()
+          return
+        }
+        if(chosenLayer && chosenLayer.uuid !== mainScene.uuid && chosenLayer.uuid !== mainCamera.uuid && (document.querySelector('#shader-editor').style.display == "none" || document.querySelector('#shader-editor').style.display == "" )){
           TC.detach()
           hideTransformAndSelectionBox()
           let chosenHtmlLayer = layerContainer.querySelectorAll(`[data-uuid="${chosenLayer.uuid}"]`)
