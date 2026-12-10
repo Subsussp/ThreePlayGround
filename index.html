@@ -6,8 +6,8 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>mms</title>
-  <script type="module" crossorigin src="/ThreePlayGround/assets/index-D-god0vj.js"></script>
-  <link rel="stylesheet" crossorigin href="/ThreePlayGround/assets/index-BNq3z8NU.css">
+  <script type="module" crossorigin src="/ThreePlayGround/assets/index-DgUg10kU.js"></script>
+  <link rel="stylesheet" crossorigin href="/ThreePlayGround/assets/index-DUsuN1oe.css">
 </head>
 
 <body>
@@ -50,13 +50,16 @@
         <div id="fullScreen" class="menu-option subchar">fullscreen</div>
   </div>
     </div>
+
     <div class="menu-tab">
     <div class="menu-title">Help</div>
       <div class="menu-options">    
         <div id="new" class="menu-option">Source Code</div>
   </div>
     </div>
-
+    <div class="menu-tab" id="shaderPreview">
+     <div class="menu-title">ShaderPreview</div>
+    </div>
   </div>
   <div id="infoPanel" style="pointer-events: none;">
     Object
@@ -225,6 +228,15 @@
       <div class="context-item" id="duplicate">Duplicate</div>
       <div class="divider"></div>
       <div class="context-item" id="deleteLayer">Delete</div>
+  </div>
+  <div id="shader-editor" class="shader-related"></div>
+  <div id="shader-preview" class="floating-window shader-related">
+      <div class="window-header">
+          <span>Preview</span>
+          <button id="close-preview">×</button>
+      </div>
+
+      <div id="preview-content"></div>
   </div>
 <div class="code-container" id="language-jsContain" hidden>
     <button class="copy-button" type="button" aria-label="Copy code">
