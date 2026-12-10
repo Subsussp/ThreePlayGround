@@ -5025,7 +5025,7 @@ animate()`
         TC.setMode('scale')
       }
       if(e.code =="ArrowUp"){
-        if(chosenLayer){
+        if(chosenLayer && (document.querySelector('#shader-editor').style.display == "none")){
           let element =  layerControl.querySelector(`[data-uuid="${chosenLayer.uuid}"]`)
           let previousUuid ;      
           if(element?.parentElement?.previousElementSibling?.classList.contains('layer') && !element.previousElementSibling ){
@@ -5043,7 +5043,8 @@ animate()`
         }
       }
       if(e.code =="ArrowDown"){
-        if(chosenLayer){
+        
+        if(chosenLayer && (document.querySelector('#shader-preview').style.display == "none")){
           let element =  layerControl.querySelector(`[data-uuid="${chosenLayer.uuid}"]`)
           let nextUuid ;      
           if(element.nextElementSibling == layerContainer){
