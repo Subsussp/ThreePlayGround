@@ -14,6 +14,8 @@ a web-based 3D editor built from scratch on top of [**Three.js**
 - You can export scenes as glb/gltf/obj/stl/svg/ply/fbx/drc
 - Vertecies Editing 
 - auto save (working for simple stuff)
+- a fragment shader code editor integrated in the website with a preview window 
+
 
 # How to use it 
 You can simply visit the website :) 
