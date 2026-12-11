@@ -3789,9 +3789,27 @@ void main() {
             effect.className = 'effect'
             effectSpan.innerHTML = effectName
             effectSpan.dataset.effect = effectName
-            effect.innerHTML = `<i class="far fa-arrows-alt handle"></i>` + effectSpan.outerHTML
-            effectStack.append(effect)
+            effect.innerHTML = `<i class="far fa-arrows-alt handle"></i>` + effectSpan.outerHTML + `<i class="far fa-trash-alt delete-effect"></i>`
+            
+            effectStack.append(effect) 
             effect.addEventListener('click',(e)=>{
+              if(e.target.closest('.delete-effect')){
+                e.stopPropagation()
+                effect.remove()
+                TC.detach()
+                effectsNames.splice(i,1)
+                sceneEffects.splice(i,1)
+                mainComposer.passes.splice((i + 1),1)
+                chosenEffect = null;
+                chosenLayer = null;
+                if(mainComposer.passes.length == 2){
+                  mainComposer = null;
+                }else{
+                  updateComposerOrder()
+                }
+                saveSceneState()
+                return
+              }
               activeEffect(effect,effectName)
 
             })
@@ -5517,23 +5535,6 @@ animate()`
         holdingAlt = true
       }
       if(e.code == "Backspace"){
-        if(chosenEffect){
-          let effectIndex = mainComposer.passes.indexOf(chosenEffect) 
-          let abs = sceneEffects.indexOf(chosenEffect) 
-          
-          effectsNames.splice(effectIndex,1)
-          console.log(abs);
-          console.log(effectIndex);
-          console.log(sceneEffects);
-          if((effectIndex) !== -1){
-            sceneEffects.splice(abs,1)
-            mainComposer.passes.splice((effectIndex),1)
-          }
-          chosenEffect = null
-
-          saveSceneState()
-          return
-        }
         if(chosenLayer && chosenLayer.uuid !== mainScene.uuid && chosenLayer.uuid !== mainCamera.uuid && (document.querySelector('#shader-editor').style.display == "none" || document.querySelector('#shader-editor').style.display == "" )){
           TC.detach()
           hideTransformAndSelectionBox()
