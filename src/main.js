@@ -5551,7 +5551,11 @@ animate()`
         holdingAlt = true
       }
       if(e.code == "Backspace"){
-        if(chosenLayer && chosenLayer.uuid !== mainScene.uuid && chosenLayer.uuid !== mainCamera.uuid && (document.querySelector('#shader-editor').style.display == "none" || document.querySelector('#shader-editor').style.display == "" )){
+        if(chosenLayer.uuid == mainCamera.uuid){
+          showMessage("You can't delete the main camera")
+          return
+        }
+        if(chosenLayer && chosenLayer.uuid !== mainScene.uuid && (document.querySelector('#shader-editor').style.display == "none" || document.querySelector('#shader-editor').style.display == "" )){
           TC.detach()
           hideTransformAndSelectionBox()
           let chosenHtmlLayer = layerContainer.querySelectorAll(`[data-uuid="${chosenLayer.uuid}"]`)
@@ -5726,7 +5730,7 @@ animate()`
       saveSceneState()
 
     }
-    
+
     // Export Code 
     document.getElementById('export-code').addEventListener('click',(event)=>{
       showMessage('It might take some time',4000)
