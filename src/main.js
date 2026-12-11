@@ -472,8 +472,15 @@ async function createEditor(mainscene,initialization,rawObject){
       }
   });
   shaderPreview.addEventListener('click',(e)=>{   
-     
-    if(!fragmentShaderPreview && chosenLayer?.material?.type == "ShaderMaterial"){
+    if(!chosenLayer){
+      showMessage('Select a mesh',4400)
+      return
+    }
+    if(chosenLayer?.material?.type != "ShaderMaterial"){
+      showMessage('Material needs to be a ShaderMaterial',4400)
+      return
+    }
+    if(!fragmentShaderPreview){
       document.querySelectorAll(".shader-related").forEach((e)=>e.style.display = "block")
       fragmentShaderPreview = new ShaderPreview(
         document.querySelector("#shader-preview"),
@@ -4554,8 +4561,17 @@ void main() {
     return select
   }
 
-
+  let feedbackTimer;
   // Helping functions
+  function showMessage(message,duration){
+    // handle showing the text 
+     const bar = document.querySelector(".feedback-bar");
+    bar.querySelector("span").textContent = message;
+    bar.classList.add("show");
+    clearTimeout(feedbackTimer);
+    feedbackTimer = setTimeout(() => bar.classList.remove("show"), duration);
+  }
+
   function appendMaterialParameters(material,container,initialize){
     Object.entries(materialProperties[material.type]).forEach(property => {
       let propertyName = property[0]
