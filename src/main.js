@@ -6211,7 +6211,6 @@ composer.addPass( outputPass );
     for (const childToRemove of childrenToRemove){
       childToRemove.removeFromParent()
     }
-    console.log(mainScene);
     
   
   }
