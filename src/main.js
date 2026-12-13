@@ -6135,6 +6135,8 @@ composer.addPass( outputPass );
     document.querySelector('#duplicate').addEventListener('click',(e)=>{      
       let duplicated = chosenLayer.clone()
       chosenLayer.parent.add(duplicated)
+      updateLayers({child:duplicated})
+      // childadded
     })
   }
 
