@@ -5073,7 +5073,7 @@ animate()`
      
       if(!e?.isCamera && !e?.userData.isLightHelper && !e?.controls && !e?.type.includes("Grid") && !e?.type.includes("Axes") && e?.name !== 'TransformControlsHelper' && !e?.isTransformControlsRoot && !e?.userData.skip ){ 
         if(!layerObjects.includes(e.uuid)){
-          if(e?.children.length >= 1){
+          if(e?.children.length >= 1 && !e.children.every((s)=>s?.userData?.vertexVisual)){            
             if(e?.isGroup){
               e.userData.name = e?.userData.isFileImport ? fileName ?? e.userData.name : e.name
             }
@@ -5106,9 +5106,10 @@ animate()`
     let layer = document.createElement('div')
     layer.className = "layer"
     layer.setAttribute('data-uuid',object.uuid)
+    let isAgroup = (object.children.length > 0 && !object?.children.every((s)=>s?.userData?.vertexVisual) && !fixed)
     layer.innerHTML = `
       ${opener ? `<span class="opener"></span>` : ""}
-      <span class="${(object.children.length > 0 &&!fixed) ?  'yes' : markC}"></span>
+      <span class="${ isAgroup ?  'yes' : markC}"></span>
       <span id="LayerName">${object?.userData?.name ? object.userData.name : object.name ? object.name : object.type}</span>
       ${object?.geometry !== undefined ? '<span class="type geometry"></span>' : ''}
       ${object?.material !== undefined ? '<span class="type material"></span>' : ''}
@@ -5133,8 +5134,8 @@ animate()`
       mainInit('main')
     })
 
-    if(object.children.length > 0 &&!fixed){
-
+    if(isAgroup){
+      
       let collapse = layer.querySelector('.yes')
       collapse?.addEventListener('click',(e)=>{      
       
@@ -6017,7 +6018,7 @@ composer.addPass( outputPass );
     layerControl.addEventListener('contextmenu', (e) => {
       e.preventDefault();
     contextMenu.style.display = 'block';
-    document.querySelector('#ungroupLayers').style.display = chosenLayer.children.length > 1 ? "block": "none"
+    document.querySelector('#ungroupLayers').style.display = (chosenLayer.children.length > 1 && !chosenLayer?.children.every((s)=>s?.userData?.vertexVisual))? "block": "none"
     document.querySelector('#groupLayers').style.display = MultipleSelectedLayers.length > 1 ? "block": "none"
      const rect = contextMenu.getBoundingClientRect();
 
@@ -6136,7 +6137,6 @@ composer.addPass( outputPass );
       let duplicated = chosenLayer.clone()
       chosenLayer.parent.add(duplicated)
       updateLayers({child:duplicated})
-      // childadded
     })
   }
 
