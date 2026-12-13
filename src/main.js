@@ -322,6 +322,13 @@ const rayCast = new THREE.Raycaster()
 let initialMouseXPosition;
 let initialMouseYPosition;
 let layerObjects = [];
+let cameras = {
+  'PerspectiveCamera':{},
+  'OrthographicCamera':{  
+    init:new THREE.OrthographicCamera( window.innerWidth / - 2, window.innerWidth  / 2, window.innerHeight  / 2, window.innerHeight  / - 2, 1, 1000 )
+  }
+};
+
 let isDraggingTransformControls = true;
 let isUsingTransformControls = false;
 
@@ -645,7 +652,7 @@ async function createEditor(mainscene,initialization,rawObject){
     wireframe: false,
     preview_3D: true,
     openPanelOnChange: true,
-    buildImportedModelsFromScratch: false
+    buildImportedModelsFromScratch: false,
   }
 
   // Set the material to a wireframe standard as a default for the geometries
@@ -4192,10 +4199,24 @@ void main() {
     if(object?.type){
       let typeRow = createRow('type')
       let tkeyElement = createKeyElement('type')
-      let tTextInput = createTextInput()
-      tTextInput.value = object.type
-      tTextInput.disabled = true
-      typeRow.append(tkeyElement,tTextInput)
+      if(object.name == "Camera"){
+        let typeSelect = createSettingSelect()
+        Object.keys(cameras).forEach((name)=>{
+          let option = document.createElement('option')
+          option.innerText = name
+          typeSelect.appendChild(option)
+        })
+        typeSelect.addEventListener('change',(e)=>{
+          mainCamera = cameras[e.target.value]?.init
+          chosenLayer = mainCamera
+        })
+        typeRow.append(tkeyElement,typeSelect)
+      }else{
+        let tTextInput = createTextInput()
+        tTextInput.value = object.type
+        tTextInput.disabled = true
+        typeRow.append(tkeyElement,tTextInput)
+      }
       panel.appendChild(typeRow)
     }
 
