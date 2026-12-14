@@ -5342,8 +5342,7 @@ animate()`
 
 
     mainCamera = new THREE.PerspectiveCamera(...mainCameraParam);
-    mainCamera = new THREE.PerspectiveCamera(...mainCameraParam);
-    console.log(mainCamera);
+    let orthoCamera = new THREE.OrthographicCamera( window.innerWidth / - 2, window.innerWidth  / 2, window.innerHeight  / 2, window.innerHeight  / - 2, 1, 1000);
     
     if(rawObject){    
       if(rawObject?.effectsNames?.length ?? 0 > 0){
