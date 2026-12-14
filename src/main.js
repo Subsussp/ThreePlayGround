@@ -323,12 +323,15 @@ let initialMouseXPosition;
 let initialMouseYPosition;
 let layerObjects = [];
 let cameras = {
-  'PerspectiveCamera':{},
+  'PerspectiveCamera':{
+    params:["near","far","fov","zoom"]
+  },
   'OrthographicCamera':{  
+    params:["bottom","top","left","right","far","fov","zoom"],
     init:new THREE.OrthographicCamera( window.innerWidth / - 2, window.innerWidth  / 2, window.innerHeight  / 2, window.innerHeight  / - 2, 1, 1000 )
   }
 };
-
+let camera = "PerspectiveCamera"
 let isDraggingTransformControls = true;
 let isUsingTransformControls = false;
 
@@ -4196,6 +4199,7 @@ void main() {
     row.append(keyElement,TextInput)
     panel.appendChild(row)
     // type 
+    
     if(object?.type){
       let typeRow = createRow('type')
       let tkeyElement = createKeyElement('type')
@@ -4206,9 +4210,18 @@ void main() {
           option.innerText = name
           typeSelect.appendChild(option)
         })
+        
+        cameras[object.type].params.forEach((param)=>{
+          let Row = createRow("camera"+param)
+          let tkeyElement = createKeyElement(param)
+          let numberinpu = createNumberInput(mainCamera[param])
+
+          Row.append(tkeyElement,numberinpu)
+          panel.appendChild(Row)
+
+        })
         typeSelect.addEventListener('change',(e)=>{
-          mainCamera = cameras[e.target.value]?.init
-          chosenLayer = mainCamera
+          camera = e.target.value 
         })
         typeRow.append(tkeyElement,typeSelect)
       }else{
@@ -5329,6 +5342,9 @@ animate()`
 
 
     mainCamera = new THREE.PerspectiveCamera(...mainCameraParam);
+    mainCamera = new THREE.PerspectiveCamera(...mainCameraParam);
+    console.log(mainCamera);
+    
     if(rawObject){    
       if(rawObject?.effectsNames?.length ?? 0 > 0){
           mainComposer = new EffectComposer(mainRenderer)
@@ -5399,7 +5415,7 @@ animate()`
       if(mainComposer){
         mainComposer.render()
       }else{
-        mainRenderer.render(MainRealscene,mainCamera)
+        camera == "PerspectiveCamera" ?mainRenderer.render(MainRealscene,mainCamera) :mainRenderer.render(MainRealscene,orthoCamera)
       }
     }
     animate()
