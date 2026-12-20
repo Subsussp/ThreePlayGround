@@ -1,13 +1,16 @@
 // The module 'vscode' contains the VS Code extensibility API
 // Import the module and reference it with the alias vscode in your code below
 const vscode = require('vscode');
-
+const http = require('http')
+const fs = require('node:fs/promises');
+const path = require('node:path');
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
-
+let server;
 /**
  * @param {vscode.ExtensionContext} context
  */
+
 function activate(context) {
 
 	// Use the console to output diagnostic information (console.log) and errors (console.error)
@@ -19,6 +22,47 @@ function activate(context) {
 	// The commandId parameter must match the command field in package.json
 	const disposable = vscode.commands.registerCommand('threeplayground-bridge.startListening', function () {
 		// The code you place here will be executed every time your command is executed
+		if(server){
+			vscode.window.showInformationMessage('Listener is already running');
+			return
+		}
+		server = http.createServer((req,res)=>{
+			if(req.method !== "POST" || req.url !== "/scene"){
+				res.writeHead(404)
+				res.end('use POST on /scene')
+
+			}
+			console.log(req)
+			let body='';
+			req.on('data',(chunk)=>{
+				body += chunk.toString()
+				if(body.length > 1000000){
+					res.writeHead(413)
+					res.end('scene is too large')
+					res.destroy()
+
+				}
+			})
+			req.on('end',async ()=>{
+				const folder = vscode.workspace.workspaceFolders?.[0];
+				if(!folder){
+					return
+				}
+				const scenesFolder = path.join(folder.uri.fsPath, 'scenes');
+				await fs.mkdir(scenesFolder, { recursive: true });
+
+				const filePath = path.join(scenesFolder, 'scene.txt');
+				await fs.writeFile(filePath, body, 'utf8');
+				// try {
+				// } catch (error) {
+					
+				// }
+			})
+		})
+
+		server.listen(43127,'127.0.0.1',()=>{
+			vscode.window.showInformationMessage('Listening on port 43127');
+		})
 
 		// Display a message box to the user
 		vscode.window.showInformationMessage('Hello World from ThreePlayGroundBridge!');
