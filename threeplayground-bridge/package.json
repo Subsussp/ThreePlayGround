@@ -2,7 +2,7 @@
   "name": "threeplay-bridge",
   "displayName": "ThreePlayBridge",
   "description": "nan",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "publisher": "Assafsub",
   "engines": {
     "vscode": "^1.150.0"
