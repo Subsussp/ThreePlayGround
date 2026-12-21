@@ -178,6 +178,15 @@ path {
 #auto_save.beforeChecked::before{
     content: '✔'!important;
 }
+#auto_scene::before{
+    content: ' ';
+    font-size: 12px;
+    display: inline-block;
+    width: 16px;
+}
+#auto_scene.beforeChecked::before{
+    content: '✔'!important;
+}
 
 #showHelpers::before{
     content: ' ';

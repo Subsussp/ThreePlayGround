@@ -466,16 +466,16 @@ async function createEditor(mainscene,initialization,rawObject){
   let copyTimeout;
 
   // Elements Event Listeners
-    function updateExportText() {
-      let text = ``
-      exportCode = ``
-      names = {}
-      importSection = `import * as THREE from "three";
+  function updateExportText() {
+    let text = ``
+    exportCode = ``
+    names = {}
+    importSection = `import * as THREE from "three";
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 
 `;        
-      codeSection = `\nlet scene = new THREE.Scene()
+    codeSection = `\nlet scene = new THREE.Scene()
 let camera = new THREE.${mainCamera.type}(${[...mainCameraParam.map((c,index)=>index === 1 ? 'window.innerWidth / window.innerHeight': c)]})
 let renderer = new THREE.${mainRenderer?.isWebGLRenderer ? 'WebGLRenderer' : mainRenderer?.isWebGPURenderer ? 'WebGPURenderer' : 'EDIT_THIS_AND_USE_ANY_RENDERER'  }()
 renderer.setSize(window.innerWidth,window.innerHeight)
@@ -486,41 +486,41 @@ document.body.appendChild(renderer.domElement)
 let controls = new OrbitControls( camera, renderer.domElement );
 
 `
-      changeIfNotDefaultTransformValues(mainCamera,'camera')
-      if(mainComposer){
-        importSection += `import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    changeIfNotDefaultTransformValues(mainCamera,'camera')
+    if(mainComposer){
+      importSection += `import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 `;
-        
-        text = `let composer = new EffectComposer(renderer);
+      
+      text = `let composer = new EffectComposer(renderer);
 let renderPass = new RenderPass(scene,camera);
 composer.addPass( renderPass );
 
 `
 
-        effectsNames.forEach((effect,i)=>{
-          let constructorName = effects[effect].constructor;
-        importSection += `import { ${constructorName} } from 'three/addons/${getAddonType(constructorName)}/${constructorName}.js';\n`;
-        text +=`let ${effects[effect].name.toLowerCase().replaceAll(' ','_')} = new ${constructorName}(${ i != 0 && i != (mainComposer.passes.length -1)? effects[effectsNames[i - 1]].stringParams : i == (mainComposer.passes.length -1) ? '': 'scene,camera'})
+      effectsNames.forEach((effect,i)=>{
+        let constructorName = effects[effect].constructor;
+      importSection += `import { ${constructorName} } from 'three/addons/${getAddonType(constructorName)}/${constructorName}.js';\n`;
+      text +=`let ${effects[effect].name.toLowerCase().replaceAll(' ','_')} = new ${constructorName}(${ i != 0 && i != (mainComposer.passes.length -1)? effects[effectsNames[i - 1]].stringParams : i == (mainComposer.passes.length -1) ? '': 'scene,camera'})
 composer.addPass( ${effects[effect].name.toLowerCase().replaceAll(' ','_')} )
 
 `
-        })
-        text+= `let outputPass = new OutputPass();
+      })
+      text+= `let outputPass = new OutputPass();
 composer.addPass( outputPass );
 `
-      }
-      sceneAddSection = ``
-      animateSection = ``
-      mainScene.children.forEach(handleExport)
-      exportCode += importSection 
-      exportCode += codeSection 
-      exportCode += sceneAddSection 
-      exportCode += text
-      handleAnimate()
-      
-      exportCode += animateSection 
     }
+    sceneAddSection = ``
+    animateSection = ``
+    mainScene.children.forEach(handleExport)
+    exportCode += importSection 
+    exportCode += codeSection 
+    exportCode += sceneAddSection 
+    exportCode += text
+    handleAnimate()
+    
+    exportCode += animateSection 
+  }
   copyButton.addEventListener("click", async () => {
       try {
           await navigator.clipboard.writeText(code.textContent);
