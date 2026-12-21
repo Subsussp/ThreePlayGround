@@ -10,20 +10,16 @@
   "categories": [
     "Other"
   ],
-  "activationEvents": [],
+  "activationEvents": ["onStartupFinished"],
   "main": "./extension.js",
   "contributes": {
     "commands": [{
       "command": "threeplayground-bridge.startListening",
-      "title": "Start bridge"
-    }],
-    "commands": [{
+      "title": "Start bridge"},{
       "command": "threeplayground-bridge.stopListening",
-      "title": "Stop bridge"
-    }],
-    "commands": [{
+      "title": "Stop bridge"},{
       "command": "threeplayground-bridge.toggleBridge",
-      "title": "toggle bridge"
+      "title": "Toggle bridge"
     }]
   },
   "scripts": {

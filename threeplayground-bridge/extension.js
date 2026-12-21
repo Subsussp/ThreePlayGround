@@ -24,8 +24,8 @@ function activate(context) {
 	})
 	// Use the console to output diagnostic information (console.log) and errors (console.error)
 	// This line of code will only be executed once when your extension is activated
+	context.subscriptions.push(bridgeStatus,toggleCommand);
 	vscode.window.showInformationMessage('Congratulations, your extension "threeplayground-bridge" is now active!');
-
 	// The command has been defined in the package.json file
 	// Now provide the implementation of the command with  registerCommand
 	// The commandId parameter must match the command field in package.json
@@ -68,6 +68,8 @@ function activate(context) {
 			server = undefined
 		})
 		server.listen(43127,'127.0.0.1',()=>{
+			bridgeStatus.text = '$(debug-stop) Bridge';
+			bridgeStatus.tooltip = 'Stop ThreePlayGround Bridge';
 			vscode.window.showInformationMessage('Listening on port 43127');
 		})
 
@@ -85,10 +87,13 @@ function activate(context) {
 				return
 			}
 			vscode.window.showInformationMessage('Server stopped');
+			bridgeStatus.text = '$(debug-start) Bridge';
+			bridgeStatus.tooltip = 'Start ThreePlayGround Bridge';
 		})
 	})
 
-	context.subscriptions.push(bridgeStatus,toggleCommand,start,stop);
+
+	context.subscriptions.push(start,stop);
 }
 
 // This method is called when your extension is deactivated
