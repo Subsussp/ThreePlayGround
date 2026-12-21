@@ -4,15 +4,23 @@ const vscode = require('vscode');
 const http = require('http')
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const crypto = require('crypto')
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
 let bridgeStatus;
+let connectionToken;
 let server;
 /**
  * @param {vscode.ExtensionContext} context
  */
 
 function activate(context) {
+	connectionToken = await context.secrets.get('bridgeToken')
+	if(!connectionToken){
+		connectionToken = crypto.randomUUID()
+		await context.secrets.store('bridgeToken',connectionToken)
+	}
+
 	bridgeStatus = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right,100)
 	bridgeStatus.text = "$(debug-start) Bridge"
 	bridgeStatus.tooltip = "Start ThreePlayGround Bridge"
@@ -36,6 +44,18 @@ function activate(context) {
 			return
 		}
 		server = http.createServer((req,res)=>{
+			const corsHeaders = {
+			'Access-Control-Allow-Origin': '*',
+			'Access-Control-Allow-Methods': 'POST, OPTIONS',
+			'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+			'Vary': 'Origin'
+			};
+
+			if(req.method === "OPTIONS"){
+				res.writeHead(204,corsHeaders)
+				res.end()
+				return
+			}
 			if(req.method !== "POST" || req.url !== "/scene"){
 				res.writeHead(404)
 				res.end('use POST on /scene')

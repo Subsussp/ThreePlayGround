@@ -743,6 +743,7 @@ composer.addPass( outputPass );
     openPanelOnChange: true,
     buildImportedModelsFromScratch: false,
     autosave: true,
+    autoscene: false,
   }
 
   // Set the material to a wireframe standard as a default for the geometries
@@ -6323,8 +6324,7 @@ animate()`
     const tx = db.transaction("states", "readwrite");
     const store = tx.objectStore("states");     
     const putRequest = store.put(pasr,0);
-    if(settings?.autoscene){
-      console.log('asdf');
+    if(settings?.autoscene == "true"){
       connectToBridge()
     }
 }
