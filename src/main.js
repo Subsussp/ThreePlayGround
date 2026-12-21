@@ -577,6 +577,7 @@ composer.addPass( outputPass );
     updateExportText()
     try {
       await fetch(`http://127.0.0.1:${PORT}/scene`,{method:'POST',body:exportCode})
+      showMessage("File Created",3000)
     } catch (error) {
       showMessage(error.message == "Load failed" ? "Turn on the extension server" :error.message,3000)
       
@@ -5746,6 +5747,12 @@ animate()`
         }else{
           enterFullScreen()
         }
+      }
+      if(e.code == "KeyC"){
+        document.querySelectorAll('.menu-tab').forEach((e)=>{
+          e.draggable = true;
+        })
+        appElement.classList.toggle('greyout')
       }
     })
     window.addEventListener('keyup',(e)=>{      

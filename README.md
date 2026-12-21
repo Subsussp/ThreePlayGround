@@ -38,6 +38,8 @@ You can simply visit the website :)
 
 `Backspace` To delete the selected layer
 
+`C` To customize the editor layout
+
 # Inspiration
 So when I try to create a new three js project I get annoyed by how much work I have to do just to add a simple cube so I'm creating this tool that will help me with building my portifolio project and help anyone who needs this 
 

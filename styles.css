@@ -14,9 +14,14 @@
     --mainBackground: #131613;
     --accent: #575a5ea2;
 }
-
+body{
+    background-color: var(--main);
+}
 * {
     margin: 0;
+}
+.greyout{
+    opacity: 0.4;
 }
 .delete-effect{
     right: 5%;
