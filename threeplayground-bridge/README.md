@@ -1,65 +1,43 @@
-# threeplayground-bridge README
+# ThreePlayGround Bridge
 
-This is the README for your extension "threeplayground-bridge". After writing up a brief description, we recommend including the following sections.
+A VS Code extension that starts a local listener for scene data from ThreePlayGround. It writes received request bodies into the first folder open in VS Code.
 
 ## Features
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+- Start the local listener from the VS Code Command Palette by running `threeplayground-bridge.startListening`.
+- Listen on `127.0.0.1:43127`, so the listener is reachable only from the same computer.
+- Accept scene data at `POST /scene`.
+- Create a `scenes` folder in the open workspace if needed, then save the received request body as `scenes/scene.txt`.
 
-For example if there is an image subfolder under your extension project workspace:
+The listener expects the request body to contain the scene data. It currently saves that body as text; it does not convert the scene into a Three.js project or JavaScript file.
 
-\!\[feature X\]\(images/feature-x.png\)
+## How to use
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+1. Open the project folder where you want the scene saved in VS Code.
+2. Open the Command Palette.
+3. Run `threeplayground-bridge.startListening`.
+4. Send a `POST` request to `http://127.0.0.1:43127/scene`.
+
+The extension shows a message when it starts listening. If no workspace folder is open, the current code does not save the received data.
 
 ## Requirements
 
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
+- VS Code compatible with the version specified in `package.json`.
+- No additional npm packages are required for the listener; it uses Node.js modules included with VS Code.
 
 ## Extension Settings
 
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
-
-For example:
-
-This extension contributes the following settings:
-
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
+This extension does not currently add any VS Code settings.
 
 ## Known Issues
 
-Calling out known issues can help limit users opening duplicate issues against your extension.
+- The current listener does not send a success response after saving a scene. A sender that waits for the HTTP response, such as browser `fetch`, may keep waiting.
+- The listener does not handle browser CORS preflight requests. A browser may block a website from sending the scene until CORS support is added.
+- The listener accepts requests from local programs without authentication. Only use it on a computer and network you trust.
+- The request body is saved as `scenes/scene.txt`, even if it contains JSON.
 
 ## Release Notes
 
-Users appreciate release notes as you update your extension.
+### 0.0.1
 
-### 1.0.0
-
-Initial release of ...
-
-### 1.0.1
-
-Fixed issue #.
-
-### 1.1.0
-
-Added features X, Y, and Z.
-
----
-
-## Working with Markdown
-
-You can author your README using Visual Studio Code.  Here are some useful editor keyboard shortcuts:
-
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux)
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux)
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets
-
-## For more information
-
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
-
-**Enjoy!**
+Initial development version. Starts a local listener and writes received request bodies into the open VS Code workspace.
