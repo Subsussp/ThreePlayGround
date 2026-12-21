@@ -520,7 +520,8 @@ async function createEditor(mainscene,initialization,rawObject){
     saveSceneState()
   })
   VsCodebridge.addEventListener('click',(e)=>{
-    fetch(`http://127.0.0.1:${PORT}/scene`,{method:'POST',body:"let g = new Date();"})
+    updateExportText()
+    fetch(`http://127.0.0.1:${PORT}/scene`,{method:'POST',body:exportCode})
   })
   Photo.addEventListener('change', (event) => {
     const file = event.target.files[0];
@@ -5773,10 +5774,7 @@ animate()`
     }
 
     // Export Code 
-    document.getElementById('export-code').addEventListener('click',(event)=>{
-      showMessage('It might take some time',4000)
-      event.stopPropagation()
-      document.getElementById('language-jsContain').hidden = false
+    function updateExportText() {
       let text = ``
       exportCode = ``
       importSection = `import * as THREE from "three";
@@ -5829,6 +5827,12 @@ composer.addPass( outputPass );
       handleAnimate()
       
       exportCode += animateSection 
+    }
+    document.getElementById('export-code').addEventListener('click',(event)=>{
+      showMessage('It might take some time',4000)
+      event.stopPropagation()
+      document.getElementById('language-jsContain').hidden = false
+      updateExportText()
       if(exportCode.length > 1000000){
         downloadText(exportCode)
       }else{
