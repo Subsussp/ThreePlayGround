@@ -61,8 +61,6 @@ function activate(context) {
 			vscode.window.showInformationMessage('Listening on port 43127');
 		})
 
-		// Display a message box to the user
-		vscode.window.showInformationMessage('Hello World from ThreePlayGroundBridge!');
 	});
 
 	context.subscriptions.push(disposable);
