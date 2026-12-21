@@ -20,7 +20,7 @@ function activate(context) {
 	// The command has been defined in the package.json file
 	// Now provide the implementation of the command with  registerCommand
 	// The commandId parameter must match the command field in package.json
-	const disposable = vscode.commands.registerCommand('threeplayground-bridge.startListening', function () {
+	const start = vscode.commands.registerCommand('threeplayground-bridge.startListening', function () {
 		// The code you place here will be executed every time your command is executed
 		if(server){
 			vscode.window.showInformationMessage('Listener is already running');
@@ -63,12 +63,30 @@ function activate(context) {
 		})
 
 	});
+	const stop = vscode.commands.registerCommand('threeplayground-bridge.stopListening', function () {
+		if(!server){
+			vscode.window.showInformationMessage('Server is already not running');
+			return
+		}
+		const currentServer = server
+		server = undefined;
+		currentServer.close((error)=>{
+			if(error){
+				vscode.window.showInformationMessage(`Could not stop listener: ${error.message}`);
+				return
+			}
+			vscode.window.showInformationMessage('Server stopped');
+		})
+	})
 
-	context.subscriptions.push(disposable);
+	context.subscriptions.push(start,stop);
 }
 
 // This method is called when your extension is deactivated
-function deactivate() {}
+function deactivate() {
+	server?.close()
+	server = undefined
+}
 
 module.exports = {
 	activate,
