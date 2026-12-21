@@ -28,6 +28,12 @@ body{
     position: absolute;
     color: rgb(171, 1, 1);
 }
+.line{
+    width: 100%;
+    margin: auto;
+    height: 2px;
+    background-color: rgb(28, 28, 28);
+}
 .feedback-bar {
   box-sizing: border-box;
   position: fixed;
@@ -163,6 +169,16 @@ path {
     display: inline-block;
     width: 16px;
 }
+#auto_save::before{
+    content: ' ';
+    font-size: 12px;
+    display: inline-block;
+    width: 16px;
+}
+#auto_save.beforeChecked::before{
+    content: '✔'!important;
+}
+
 #showHelpers::before{
     content: ' ';
     font-size: 12px;

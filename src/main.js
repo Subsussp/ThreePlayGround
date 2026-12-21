@@ -454,6 +454,8 @@ async function createEditor(mainscene,initialization,rawObject){
   const code = document.querySelector("#language-js");
   let codecont = document.getElementById('language-jsContain');
   let vertexEdit = document.getElementById('vertexEditing');
+  let autosave = document.getElementById('auto_save');
+  let autoscene = document.getElementById('auto_scene');
   let showHelpers = document.getElementById('showHelpers');
   let shaderPreview = document.getElementById('shaderPreview');
   let fullScreen = document.getElementById('fullScreen');
@@ -467,6 +469,7 @@ async function createEditor(mainscene,initialization,rawObject){
     function updateExportText() {
       let text = ``
       exportCode = ``
+      names = {}
       importSection = `import * as THREE from "three";
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -483,7 +486,7 @@ document.body.appendChild(renderer.domElement)
 let controls = new OrbitControls( camera, renderer.domElement );
 
 `
-changeIfNotDefaultTransformValues(mainCamera,'camera')
+      changeIfNotDefaultTransformValues(mainCamera,'camera')
       if(mainComposer){
         importSection += `import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
@@ -573,16 +576,16 @@ composer.addPass( outputPass );
     disposeEverything()
     saveSceneState()
   })
-  VsCodebridge.addEventListener('click',async (e)=>{
+  VsCodebridge.addEventListener('click',connectToBridge)
+  async function connectToBridge(e) {
     updateExportText()
     try {
       await fetch(`http://127.0.0.1:${PORT}/scene`,{method:'POST',body:exportCode})
       showMessage("File Created",3000)
     } catch (error) {
       showMessage(error.message == "Load failed" ? "Turn on the extension server" :error.message,3000)
-      
     }
-  })
+  }
   Photo.addEventListener('change', (event) => {
     const file = event.target.files[0];
     if (!file) return;
@@ -697,7 +700,25 @@ composer.addPass( outputPass );
     saveSettingState()
     window.localStorage.setItem('showHelpers',showHelpers) 
   })
-
+  autosave.addEventListener('click',(e)=>{
+    settings.autosave = String(!autosave.classList.contains('beforeChecked'))
+    if(settings.autosave === "true" ){
+      autosave.classList.add('beforeChecked');
+    }else{
+      autosave.classList.remove('beforeChecked');
+    }
+    saveSettingState()
+    window.localStorage.setItem('autosave',autosave) 
+  })
+  autoscene.addEventListener('click',(e)=>{
+    settings.autoscene = String(!autoscene.classList.contains('beforeChecked'))
+    if(settings.autoscene === "true" ){
+      autoscene.classList.add('beforeChecked');
+    }else{
+      autoscene.classList.remove('beforeChecked');
+    }
+    saveSettingState()
+  })
   fullScreen.addEventListener('click',(e)=>enterFullScreen())
   save.addEventListener('click',(e)=>{
     saveSceneState()
@@ -721,6 +742,7 @@ composer.addPass( outputPass );
     preview_3D: true,
     openPanelOnChange: true,
     buildImportedModelsFromScratch: false,
+    autosave: true,
   }
 
   // Set the material to a wireframe standard as a default for the geometries
@@ -6301,6 +6323,10 @@ animate()`
     const tx = db.transaction("states", "readwrite");
     const store = tx.objectStore("states");     
     const putRequest = store.put(pasr,0);
+    if(settings?.autoscene){
+      console.log('asdf');
+      connectToBridge()
+    }
 }
 }
 
