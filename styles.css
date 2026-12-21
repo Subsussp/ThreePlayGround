@@ -55,7 +55,11 @@
   visibility: visible;
   transition: transform 0.9s cubic-bezier(0.409, 0, 0, 1);
 }
-
+a {
+    display: block;
+    text-decoration: none;
+    margin: 0;
+}
 .feedback-bar span { opacity: 0; transition: opacity 0.3s; }
 .feedback-bar.show span { opacity: 1; transition: opacity 0.3s 0.9s; }
 

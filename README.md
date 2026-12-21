@@ -41,6 +41,10 @@ You can simply visit the website :)
 # Inspiration
 So when I try to create a new three js project I get annoyed by how much work I have to do just to add a simple cube so I'm creating this tool that will help me with building my portifolio project and help anyone who needs this 
 
+# VsCode bridge
+You'll need to download my VsCode extension [![Download](https://img.shields.io/badge/Download-red?style=for-the-badge&logo=vercel)]()
+
+MacOS/Windows: `cmd + shift + p`/`win + shift + p` and then type "Start bridge" and choose it 
 
 ---
 ## <img src="https://em-content.zobj.net/thumbs/240/apple/354/hammer-and-wrench_1f6e0-fe0f.png" width="20"/> Technologies Used  
