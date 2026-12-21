@@ -2,7 +2,7 @@
   "name": "threeplay-bridge",
   "displayName": "ThreePlayBridge",
   "description": "nan",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "Assafsub",
   "engines": {
     "vscode": "^1.150.0"
@@ -16,6 +16,14 @@
     "commands": [{
       "command": "threeplayground-bridge.startListening",
       "title": "Start bridge"
+    }],
+    "commands": [{
+      "command": "threeplayground-bridge.stopListening",
+      "title": "Stop bridge"
+    }],
+    "commands": [{
+      "command": "threeplayground-bridge.toggleBridge",
+      "title": "toggle bridge"
     }]
   },
   "scripts": {

@@ -6,13 +6,22 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
+let bridgeStatus;
 let server;
 /**
  * @param {vscode.ExtensionContext} context
  */
 
 function activate(context) {
-
+	bridgeStatus = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right,100)
+	bridgeStatus.text = "$(debug-start) Bridge"
+	bridgeStatus.tooltip = "Start ThreePlayGround Bridge"
+	bridgeStatus.command = "threeplayground-bridge.toggleBridge"
+	bridgeStatus.show()
+	const toggleCommand = vscode.commands.registerCommand("threeplayground-bridge.toggleBridge",()=>{
+		const command = server?.listening ? "threeplayground-bridge.stopListening": "threeplayground-bridge.startListening"
+		return vscode.commands.executeCommand(command)
+	})
 	// Use the console to output diagnostic information (console.log) and errors (console.error)
 	// This line of code will only be executed once when your extension is activated
 	vscode.window.showInformationMessage('Congratulations, your extension "threeplayground-bridge" is now active!');
@@ -79,7 +88,7 @@ function activate(context) {
 		})
 	})
 
-	context.subscriptions.push(start,stop);
+	context.subscriptions.push(bridgeStatus,toggleCommand,start,stop);
 }
 
 // This method is called when your extension is deactivated
