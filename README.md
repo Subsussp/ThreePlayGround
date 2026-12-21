@@ -44,6 +44,8 @@ You can simply visit the website :)
 So when I try to create a new three js project I get annoyed by how much work I have to do just to add a simple cube so I'm creating this tool that will help me with building my portifolio project and help anyone who needs this 
 
 # VsCode bridge
+It allows you to create the code for the scene you have in the editor as a file and auto update
+
 You'll need to download my VsCode extension [![Download](https://img.shields.io/badge/Download-red?style=for-the-badge&logo=vercel)](https://marketplace.visualstudio.com/items?itemName=Assafsub.threeplay-bridge)
 
 MacOS/Windows: `cmd + shift + p`/`win + shift + p` and then type "Start bridge" and choose it 
