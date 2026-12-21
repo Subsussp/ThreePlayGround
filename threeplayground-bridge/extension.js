@@ -15,7 +15,7 @@ function activate(context) {
 
 	// Use the console to output diagnostic information (console.log) and errors (console.error)
 	// This line of code will only be executed once when your extension is activated
-	console.log('Congratulations, your extension "threeplayground-bridge" is now active!');
+	vscode.window.showInformationMessage('Congratulations, your extension "threeplayground-bridge" is now active!');
 
 	// The command has been defined in the package.json file
 	// Now provide the implementation of the command with  registerCommand
@@ -48,10 +48,8 @@ function activate(context) {
 				if(!folder){
 					return
 				}
-				const scenesFolder = path.join(folder.uri.fsPath, 'scenes');
-				await fs.mkdir(scenesFolder, { recursive: true });
 
-				const filePath = path.join(scenesFolder, 'scene.txt');
+				const filePath = path.join(folder.uri.fsPath, 'scene.js');
 				await fs.writeFile(filePath, body, 'utf8');
 				// try {
 				// } catch (error) {
@@ -59,7 +57,10 @@ function activate(context) {
 				// }
 			})
 		})
-
+		server.on('error',(err)=>{
+			vscode.window.showErrorMessage('Error: ' + (err.message))
+			server = undefined
+		})
 		server.listen(43127,'127.0.0.1',()=>{
 			vscode.window.showInformationMessage('Listening on port 43127');
 		})

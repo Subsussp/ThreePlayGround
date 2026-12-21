@@ -113,7 +113,7 @@ export function makeWindow(element, preview) {
       document.querySelectorAll(".shader-related").forEach((e)=>e.style.display = "none")
     };
 }
-
+let PORT = 43127 
 const theme = EditorView.theme({
   "&": {
     height: "100%",
@@ -389,6 +389,7 @@ async function createEditor(mainscene,initialization,rawObject){
   let objectContainer = document.getElementById('ObjectsContainer')
   let mainOption = document.querySelector('[data-type="main"]')
   let newbutton = document.getElementById("new");
+  let VsCodebridge = document.getElementById("VsCodebridge");
   let panelEle = document.getElementById("panel");
   let infoP = document.getElementById('infoPanel');
   let sceneSettings = document.getElementById('sceneSettings');
@@ -517,6 +518,9 @@ async function createEditor(mainscene,initialization,rawObject){
   newbutton.addEventListener('click',(e)=>{
     disposeEverything()
     saveSceneState()
+  })
+  VsCodebridge.addEventListener('click',(e)=>{
+    fetch(`http://127.0.0.1:${PORT}/scene`,{method:'POST',body:"let g = new Date();"})
   })
   Photo.addEventListener('change', (event) => {
     const file = event.target.files[0];

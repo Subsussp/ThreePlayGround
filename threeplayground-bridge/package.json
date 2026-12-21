@@ -14,7 +14,7 @@
   "contributes": {
     "commands": [{
       "command": "threeplayground-bridge.startListening",
-      "title": "Hello World"
+      "title": "Start bridge"
     }]
   },
   "scripts": {
