@@ -50,7 +50,8 @@ function activate(context) {
 
 				const filePath = path.join(folder.uri.fsPath, 'scene.js');
 				await fs.writeFile(filePath, body, 'utf8');
-
+				res.writeHead(200)
+				res.end('Done')
 			})
 		})
 		server.on('error',(err)=>{

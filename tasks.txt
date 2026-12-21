@@ -1,0 +1,4 @@
+adding the auto save option and adding the auto update for the vs code beidge thing
+a way to turn off the bridge server and maybe add a button at the bottom to turn on and off the server
+also seeing the issue with the not returning response 
+updating the extension too
