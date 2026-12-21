@@ -30,9 +30,7 @@ function activate(context) {
 			if(req.method !== "POST" || req.url !== "/scene"){
 				res.writeHead(404)
 				res.end('use POST on /scene')
-
 			}
-			console.log(req)
 			let body='';
 			req.on('data',(chunk)=>{
 				body += chunk.toString()
@@ -46,15 +44,13 @@ function activate(context) {
 			req.on('end',async ()=>{
 				const folder = vscode.workspace.workspaceFolders?.[0];
 				if(!folder){
+					vscode.window.showInformationMessage('Open the project folder');
 					return
 				}
 
 				const filePath = path.join(folder.uri.fsPath, 'scene.js');
 				await fs.writeFile(filePath, body, 'utf8');
-				// try {
-				// } catch (error) {
-					
-				// }
+
 			})
 		})
 		server.on('error',(err)=>{
