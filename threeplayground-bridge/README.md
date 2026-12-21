@@ -1,29 +1,29 @@
 # ThreePlayGround Bridge
 
-A VS Code extension that starts a local listener for scene data from ThreePlayGround. It writes received request bodies into the first folder open in VS Code.
+ThreePlayGround Bridge is a VS Code extension that receives scene data from a local ThreePlayGround editor connection and saves it into your open project.
 
 ## Features
 
-- Start the local listener from the VS Code Command Palette by running `threeplayground-bridge.startListening`.
-- Listen on `127.0.0.1:43127`, so the listener is reachable only from the same computer.
-- Accept scene data at `POST /scene`.
-- Create a `scenes` folder in the open workspace if needed, then save the received request body as `scenes/scene.txt`.
+- Start the local scene listener from the Command Palette.
+- Stop the listener from the Command Palette.
+- Use the **Bridge** status bar button to toggle the listener.
+- Receive `POST` requests at `http://127.0.0.1:43127/scene`.
+- Save the request body as `scene.js` in the first workspace folder open in VS Code.
 
-The listener expects the request body to contain the scene data. It currently saves that body as text; it does not convert the scene into a Three.js project or JavaScript file.
+The extension saves the request body as text. It does not currently convert the data into JavaScript or build a Three.js scene file.
 
 ## How to use
 
-1. Open the project folder where you want the scene saved in VS Code.
-2. Open the Command Palette.
-3. Run `threeplayground-bridge.startListening`.
-4. Send a `POST` request to `http://127.0.0.1:43127/scene`.
-
-The extension shows a message when it starts listening. If no workspace folder is open, the current code does not save the received data.
+1. Open the project folder where you want to save the scene in VS Code.
+2. Start the listener with **Start bridge** in the Command Palette, or use the **Bridge** status bar button.
+3. Send a `POST` request with the scene data to `http://127.0.0.1:43127/scene`.
+4. The extension writes the request body to `scene.js` in the open workspace.
+5. Stop the listener with **Stop bridge** or click the status bar button again.
 
 ## Requirements
 
-- VS Code compatible with the version specified in `package.json`.
-- No additional npm packages are required for the listener; it uses Node.js modules included with VS Code.
+- VS Code version compatible with the `engines.vscode` value in `package.json`.
+- No extra packages are needed for the local HTTP listener. It uses built-in Node.js modules.
 
 ## Extension Settings
 
@@ -31,13 +31,13 @@ This extension does not currently add any VS Code settings.
 
 ## Known Issues
 
-- The current listener does not send a success response after saving a scene. A sender that waits for the HTTP response, such as browser `fetch`, may keep waiting.
-- The listener does not handle browser CORS preflight requests. A browser may block a website from sending the scene until CORS support is added.
-- The listener accepts requests from local programs without authentication. Only use it on a computer and network you trust.
-- The request body is saved as `scenes/scene.txt`, even if it contains JSON.
+- The listener requires a workspace folder to be open.
+- The status bar icon may not accurately show the listener state when starting the listener from the Command Palette.
+- Browser requests may be blocked because the listener does not currently handle CORS preflight requests.
+- The listener accepts requests from local programs without authentication. It only binds to `127.0.0.1`.
 
 ## Release Notes
 
-### 0.0.1
+### 0.0.3
 
-Initial development version. Starts a local listener and writes received request bodies into the open VS Code workspace.
+Added a status bar button to toggle the local listener, along with start and stop commands.
