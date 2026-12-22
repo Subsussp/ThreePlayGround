@@ -14,7 +14,7 @@ let server;
  * @param {vscode.ExtensionContext} context
  */
 
-function activate(context) {
+async function activate(context) {
 	connectionToken = await context.secrets.get('bridgeToken')
 	if(!connectionToken){
 		connectionToken = crypto.randomUUID()
@@ -84,7 +84,7 @@ function activate(context) {
 
 				const filePath = path.join(folder.uri.fsPath, 'scene.js');
 				await fs.writeFile(filePath, body, 'utf8');
-				res.writeHead(200)
+				res.writeHead(200,corsHeaders)
 				res.end('Done')
 			})
 		})
@@ -96,6 +96,9 @@ function activate(context) {
 			bridgeStatus.text = '$(debug-stop) Bridge';
 			bridgeStatus.tooltip = 'Stop ThreePlayGround Bridge';
 			vscode.window.showInformationMessage('Listening on port 43127');
+			vscode.window.showInformationMessage(
+				`Your saved token is: ${connectionToken}`
+			);
 		})
 
 	});

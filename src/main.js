@@ -576,11 +576,23 @@ composer.addPass( outputPass );
     disposeEverything()
     saveSceneState()
   })
+  let bridgeTokene = document.getElementById('bridgeToken')
+  let bridgeToken = window.localStorage.getItem("bridgeToken")
+  bridgeToken && (bridgeTokene.value = bridgeToken)
+  bridgeTokene.addEventListener('input',(e)=>{
+    e.stopPropagation()
+    window.localStorage.setItem("bridgeToken",e.target.value)
+    bridgeToken = e.target.value
+  })
+
   VsCodebridge.addEventListener('click',connectToBridge)
   async function connectToBridge(e) {
     updateExportText()
-    try {
-      await fetch(`http://127.0.0.1:${PORT}/scene`,{method:'POST',body:exportCode})
+    try {      
+      await fetch(`http://127.0.0.1:${PORT}/scene`,{method:'POST',body:exportCode,    headers: {
+      'Content-Type': 'text/plain',
+      'Authorization': `Bearer ${bridgeToken}`
+    },})
       showMessage("File Created",3000)
     } catch (error) {
       showMessage(error.message == "Load failed" ? "Turn on the extension server" :error.message,3000)
