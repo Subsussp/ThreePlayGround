@@ -51,6 +51,17 @@ You'll need to download my VsCode extension [![Download](https://img.shields.io/
 MacOS/Windows: `cmd + shift + p`/`win + shift + p` and then type "Start bridge" and choose it 
 Copy the bridge token you get and add it in the **File** and then **bridgeToken** input in the editor
 
+<table>
+  <tr>
+    <td>
+      <img src="https://github.com/user-attachments/assets/045b73e5-2bba-4d8f-9900-4a765429ee1f" width="300" alt="ThreePlayGround editor">
+    </td>
+    <td>
+      <img src="https://github.com/user-attachments/assets/0701f973-2919-44ae-87cb-effbfbfba6a7" width="300" alt="VS Code bridge">
+    </td>
+  </tr>
+</table>
+
 ---
 ## <img src="https://em-content.zobj.net/thumbs/240/apple/354/hammer-and-wrench_1f6e0-fe0f.png" width="20"/> Technologies Used  
 
