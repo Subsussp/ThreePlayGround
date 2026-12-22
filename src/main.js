@@ -5787,6 +5787,9 @@ animate()`
       if(e.code == "KeyC"){
         document.querySelectorAll('.menu-tab').forEach((e)=>{
           e.draggable = true;
+          e.addEventListener('dragstart',(event)=>{
+              event.dataTransfer.setData('text/plain', e.id);              
+          })
         })
         appElement.classList.toggle('greyout')
       }
@@ -6105,7 +6108,28 @@ animate()`
 
     let navele = document.getElementById('nav')
     navele.addEventListener('drop',(e)=>{
-      console.log(e);
+      const draggedId = e.dataTransfer.getData('text/plain');
+      
+      const draggedElement = document.getElementById(draggedId);
+    const target = e.target.closest('.menu-tab');
+
+      if (!draggedElement) return;
+      let element = e.target
+      let naveleDim = navele.getBoundingClientRect()
+      let elementDim = element.getBoundingClientRect()
+      let targetLeft = elementDim.left - naveleDim.left
+      let targetRight = elementDim.right - naveleDim.right
+      let mouseX = e.x - naveleDim.left
+      if((targetLeft+ (elementDim.width) / 2)>mouseX){
+        // left
+        draggedElement.remove()
+        navele.insertBefore(draggedElement,target)
+      }else{
+        draggedElement.remove()
+        let nextSib = target?.nextElementSibling
+        nextSib ? navele.insertBefore(draggedElement,nextSib):navele.append(draggedElement)
+        //right
+      }
     })
     navele.addEventListener('dragover',(e)=>{
       e.preventDefault()
