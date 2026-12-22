@@ -33,7 +33,7 @@ function activate(context) {
 	// Use the console to output diagnostic information (console.log) and errors (console.error)
 	// This line of code will only be executed once when your extension is activated
 	context.subscriptions.push(bridgeStatus,toggleCommand);
-	vscode.window.showInformationMessage('Congratulations, your extension "threeplayground-bridge" is now active!');
+	vscode.window.showInformationMessage('"threeplayground-bridge" is now active!');
 	// The command has been defined in the package.json file
 	// Now provide the implementation of the command with  registerCommand
 	// The commandId parameter must match the command field in package.json
@@ -54,11 +54,16 @@ function activate(context) {
 			if(req.method === "OPTIONS"){
 				res.writeHead(204,corsHeaders)
 				res.end()
-				return
+				return;
 			}
 			if(req.method !== "POST" || req.url !== "/scene"){
-				res.writeHead(404)
-				res.end('use POST on /scene')
+				res.writeHead(404,corsHeaders)
+				res.end('Use POST on /scene')
+			}
+			if(req.headers.authorization !== `Bearer ${connectionToken}`){
+				res.writeHead(401,corsHeaders)
+				req.end('Missing or invalid bridge token')
+				return;
 			}
 			let body='';
 			req.on('data',(chunk)=>{
