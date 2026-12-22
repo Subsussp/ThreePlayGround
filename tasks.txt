@@ -1,2 +1,0 @@
-also seeing the issue with the not returning response 
-updating the extension too
