@@ -5786,10 +5786,14 @@ animate()`
       }
       if(e.code == "KeyC"){
         document.querySelectorAll('.menu-tab').forEach((e)=>{
-          e.draggable = true;
-          e.addEventListener('dragstart',(event)=>{
+          if(appElement.classList.contains('greyout')){
+            e.draggable = false;
+          }else{
+            e.draggable = true;
+            e.addEventListener('dragstart',(event)=>{
               event.dataTransfer.setData('text/plain', e.id);              
-          })
+            })
+          }
         })
         appElement.classList.toggle('greyout')
       }
