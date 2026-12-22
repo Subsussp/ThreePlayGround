@@ -6111,15 +6111,16 @@ animate()`
       const draggedId = e.dataTransfer.getData('text/plain');
       
       const draggedElement = document.getElementById(draggedId);
-
+      
       if (!draggedElement) return;
+      let target = e.target.closest('.menu-tab')
+      
       let element = e.target
       let naveleDim = navele.getBoundingClientRect()
       let elementDim = element.getBoundingClientRect()
       let targetLeft = elementDim.left - naveleDim.left
       let targetRight = elementDim.right - naveleDim.right
       let mouseX = e.x - naveleDim.left
-      let target = e.target.closest('.menu-tab')
       if(target == draggedElement){
         return
       }
@@ -6127,8 +6128,13 @@ animate()`
         // left
         
         if(navele.contains(target)){
+
           draggedElement.remove()
-          navele.insertBefore(draggedElement,target)
+          if(target == navele.firstElementChild){
+            navele.prepend(draggedElement)
+          }else{
+            navele.insertBefore(draggedElement,target)
+          }
         }
       }else{
         if(navele.contains(target)){
