@@ -3055,6 +3055,27 @@ void main() {
         new THREE.PlaneGeometry(2, 2),
         omat
       )
+  },
+    gold:{
+      mesh:
+      new THREE.Mesh(
+        new THREE.SphereGeometry(50),
+        new THREE.MeshStandardMaterial({color:0xffc356,metalness:1,roughness:0.25})
+      )
+  },
+    plastic:{
+      mesh:
+      new THREE.Mesh(
+        new THREE.SphereGeometry(50),
+        new THREE.MeshPhysicalMaterial({color:0xd62828,roughness:0.4,clearcoat:0.5})
+      )
+  },
+    glass:{
+      mesh:
+      new THREE.Mesh(
+        new THREE.SphereGeometry(50),
+        new THREE.MeshPhysicalMaterial({roughness:0.05,ior:1.5,thickness:0.5,transmission:1})
+      )
   }
   }
 
@@ -3743,9 +3764,15 @@ void main() {
           if(prototypes[i].dataset.TE === "statue"){
             let dirc = new THREE.DirectionalLight()
             scene.add(dirc)
-          }else{
+          }else if(prototypes[i].dataset.TE === "gold"||prototypes[i].dataset.TE === "plastic" ||prototypes[i].dataset.TE === "glass"  ){
+            let dirc = new THREE.DirectionalLight()
+            dirc.position.set(10, 0, 10);
+            scene.add(dirc)   
+          }
+          else{
             mesh.scale.set(100, 100, 1)
           }
+          // scene.add(light)
         }
 
         scene.add(mesh);
@@ -5159,7 +5186,7 @@ ${geoVarName}.setIndex(${bufferName})\n`
   }
   function handleLightExport(child,group) {
     let lightName = generateName(child.type)    
-    codeSection += `let ${lightName} = THREE.${child.type}();\n`
+    codeSection += `let ${lightName} = new THREE.${child.type}();\n`
     changeIfNotDefaultTransformValues(child,lightName)
     sceneAddSection += `${group ?? 'scene'}.add(${lightName});\n` 
 
@@ -5689,7 +5716,7 @@ animate()`
         holdingAlt = true
       }
       if(e.code == "Backspace"){
-        if(chosenLayer.uuid == mainCamera.uuid){
+        if(chosenLayer?.uuid == mainCamera.uuid){
           showMessage("You can't delete the main camera")
           return
         }
