@@ -49,6 +49,7 @@ It allows you to create the code for the scene you have in the editor as a file 
 You'll need to download my VsCode extension [![Download](https://img.shields.io/badge/Download-red?style=for-the-badge&logo=vercel)](https://marketplace.visualstudio.com/items?itemName=Assafsub.threeplay-bridge)
 
 MacOS/Windows: `cmd + shift + p`/`win + shift + p` and then type "Start bridge" and choose it 
+Copy the bridge token you get and add it in the **File** and then **bridgeToken** input in the editor
 
 ---
 ## <img src="https://em-content.zobj.net/thumbs/240/apple/354/hammer-and-wrench_1f6e0-fe0f.png" width="20"/> Technologies Used  
