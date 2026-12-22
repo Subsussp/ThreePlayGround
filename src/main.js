@@ -6111,7 +6111,6 @@ animate()`
       const draggedId = e.dataTransfer.getData('text/plain');
       
       const draggedElement = document.getElementById(draggedId);
-    const target = e.target.closest('.menu-tab');
 
       if (!draggedElement) return;
       let element = e.target
@@ -6120,15 +6119,29 @@ animate()`
       let targetLeft = elementDim.left - naveleDim.left
       let targetRight = elementDim.right - naveleDim.right
       let mouseX = e.x - naveleDim.left
+      let target = e.target.closest('.menu-tab')
+      if(target == draggedElement){
+        return
+      }
       if((targetLeft+ (elementDim.width) / 2)>mouseX){
         // left
-        draggedElement.remove()
-        navele.insertBefore(draggedElement,target)
+        
+        if(navele.contains(target)){
+          draggedElement.remove()
+          navele.insertBefore(draggedElement,target)
+        }
       }else{
-        draggedElement.remove()
-        let nextSib = target?.nextElementSibling
-        nextSib ? navele.insertBefore(draggedElement,nextSib):navele.append(draggedElement)
-        //right
+        if(navele.contains(target)){
+          let nextSib = target?.nextElementSibling
+          if(nextSib){
+            if(navele.contains(nextSib)){
+              draggedElement.remove()
+              navele.insertBefore(draggedElement,nextSib)
+            }
+          }else{
+            navele.append(draggedElement)
+          }
+        }
       }
     })
     navele.addEventListener('dragover',(e)=>{
