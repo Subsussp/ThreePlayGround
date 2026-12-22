@@ -151,7 +151,7 @@ const theme = EditorView.theme({
     outline: "none"
   }
 });
-
+let customArrangement = []
 export class ShaderPreview {
   constructor(container,codeValue) {
     this.container = container;
@@ -610,6 +610,7 @@ composer.addPass( outputPass );
   document.querySelectorAll('.export').forEach((e)=>{    
     e.addEventListener('mouseup',async (element)=>{
       element.stopPropagation()
+      
       let exportFileExtention = element.target.innerText
 
       
@@ -6100,6 +6101,14 @@ animate()`
       if(instantIndex){
         index = instantIndex
       }
+    })
+
+    let navele = document.getElementById('nav')
+    navele.addEventListener('drop',(e)=>{
+      console.log(e);
+    })
+    navele.addEventListener('dragover',(e)=>{
+      e.preventDefault()
     })
     window.addEventListener('mouseup',(event)=>{
       out && (codecont.hidden = true)
