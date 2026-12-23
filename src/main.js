@@ -396,6 +396,7 @@ async function createEditor(mainscene,initialization,rawObject){
   const Grid = document.querySelector("#G")
   const Axes = document.querySelector("#Ax")
   let layerControl = document.getElementById('layersControl');
+  let layerSearch = document.getElementById('layerSearch');
   let layerContainer = document.getElementById('layersContainer');
   layerContainer.innerHTML = ''
   let upload = document.getElementById('upload')
@@ -462,7 +463,8 @@ async function createEditor(mainscene,initialization,rawObject){
   let save = document.getElementById('save');
   const contextMenu = document.querySelector('#contextMenu');
   let out = false
-
+  let htmlLayers = []
+  let copyOfHtmlLayers = []
   let copyTimeout;
 
   // Elements Event Listeners
@@ -575,6 +577,34 @@ composer.addPass( outputPass );
   newbutton.addEventListener('click',(e)=>{
     disposeEverything()
     saveSceneState()
+  })
+
+  layerSearch.addEventListener('input',(e)=>{
+    if(e.target.value){
+      if(htmlLayers.length == 0){
+        layerContainer.childNodes.forEach((child)=>{
+          htmlLayers.push(child)
+        })
+      }
+      copyOfHtmlLayers = htmlLayers.filter((element)=>{
+        let name = element.querySelector('#LayerName').innerHTML.toLowerCase()
+        if(name.includes(e.target.value.toLowerCase())){
+          return element
+        }
+      })
+
+      console.log(copyOfHtmlLayers);
+      
+      layerContainer.innerHTML = ''
+      copyOfHtmlLayers.forEach((item)=>{
+        layerContainer.appendChild(item)
+      })
+    }else if(htmlLayers.length > 0){
+      htmlLayers.forEach((item)=>{
+        layerContainer.appendChild(item)
+      })
+    }
+
   })
   let bridgeTokene = document.getElementById('bridgeToken')
   let bridgeToken = window.localStorage.getItem("bridgeToken")
