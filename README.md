@@ -10,11 +10,13 @@ a web-based 3D editor built from scratch on top of [**Three.js**
 - Export Three js Code 
 - Custom Presets (Unfinished)
 - 3D models import support (.glb / .gltf / .stl / .ply / .svg / .dae / .obj / .usdz / .fbx)
-- Layers control
+- Layers control and layer search by name
 - You can export scenes as glb/gltf/obj/stl/svg/ply/fbx/drc
 - Vertecies Editing 
 - auto save (working for simple stuff)
+- auto scene js file creation/sync using my Vscode bridge extention
 - a fragment shader code editor integrated in the website with a preview window 
+- customizable UI you can rearrange nav bar elements
 
 
 # How to use it 

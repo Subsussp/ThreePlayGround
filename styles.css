@@ -196,9 +196,9 @@ path {
     padding: 8px 14px;
     appearance: none;
 }
-/* #layerSearch:active{
+#layerSearch:active{
     background-color: var(--mainBackground);
-} */
+}
 #showHelpers::before{
     content: ' ';
     font-size: 12px;
