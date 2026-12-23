@@ -581,27 +581,26 @@ composer.addPass( outputPass );
 
   layerSearch.addEventListener('input',(e)=>{
     e.stopPropagation()
+    htmlLayers = []
+    layerContainer.childNodes.forEach((child)=>{
+      htmlLayers.push(child)
+    })
     if(e.target.value){
-      if(htmlLayers.length == 0){
-        layerContainer.childNodes.forEach((child)=>{
-          htmlLayers.push(child)
-        })
-      }
       copyOfHtmlLayers = htmlLayers.filter((element)=>{
         let name = element.querySelector('#LayerName').innerHTML.toLowerCase()
-        if(name.includes(e.target.value.toLowerCase())){
+        if(name.includes(e.target.value.toLowerCase().trim())){
           return element
         }
       })
-      
-      layerContainer.innerHTML = ''
+      filteredLayersContainer.style.display = 'block'
+      layerContainer.style.display = 'none'
       copyOfHtmlLayers.forEach((item)=>{
-        layerContainer.appendChild(item)
+        filteredLayersContainer.appendChild(item)
       })
     }else if(htmlLayers.length > 0){
-      htmlLayers.forEach((item)=>{
-        layerContainer.appendChild(item)
-      })
+      filteredLayersContainer.style.display = 'none'
+      layerContainer.style.display = 'block'
+
     }
 
   })
