@@ -188,6 +188,17 @@ path {
     content: '✔'!important;
 }
 
+#layerSearch{
+    background-color: var(--accent);
+    font-family: Helvetica,sans-serif;
+    color: white;
+    box-shadow: none;
+    padding: 8px 14px;
+    appearance: none;
+}
+/* #layerSearch:active{
+    background-color: var(--mainBackground);
+} */
 #showHelpers::before{
     content: ' ';
     font-size: 12px;
