@@ -81,6 +81,7 @@ Copy the bridge token you get and add it in the **File** and then **bridgeToken*
 <img src="https://static.cdnlogo.com/logos/g/31/gsap-greensock.svg" alt="GSAP" width="60" height="60" />
 <img src="https://avatars.githubusercontent.com/u/3691940?s=60&v=4" width="60" height="60" alt="Cuberto">
 <img src="https://avatars.githubusercontent.com/u/17040762?s=60&v=4$0" width="60" height="60" alt="sortablejs">
+<img src="https://cdn.simpleicons.org/interactjs/2599ED" width="60" height="60" alt="interactjs">
 
 
 - [**Javascript**](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
@@ -90,6 +91,7 @@ Copy the bridge token you get and add it in the **File** and then **bridgeToken*
 - [**mouse-follower**](https://github.com/Cuberto/mouse-follower) (Cuberto), A powerful javascript library to create amazing and smooth effects for the mouse cursor on your website.
 - [**Sortable**](https://github.com/SortableJS/Sortable$0) Sortable is a JavaScript library for reorderable drag-and-drop lists.
 - [**GLSL**](https://learnopengl.com/Getting-started/Shaders) (OpenGL Shading Language) is a high-level, C-style programming language used to create custom shaders that execute directly on the GPU.
+- [**Interactjs**](https://interactjs.io) interact.js is a lightweight JavaScript library that adds drag and drop, resizing and multi-touch gestures to HTML and SVG elements.
 </p>
 
 
