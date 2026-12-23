@@ -580,6 +580,7 @@ composer.addPass( outputPass );
   })
 
   layerSearch.addEventListener('input',(e)=>{
+    e.stopPropagation()
     if(e.target.value){
       if(htmlLayers.length == 0){
         layerContainer.childNodes.forEach((child)=>{
@@ -592,8 +593,6 @@ composer.addPass( outputPass );
           return element
         }
       })
-
-      console.log(copyOfHtmlLayers);
       
       layerContainer.innerHTML = ''
       copyOfHtmlLayers.forEach((item)=>{
@@ -5741,7 +5740,14 @@ animate()`
       isDraggingTransformControls = false
     })
 
-    window.addEventListener('keydown',(e)=>{      
+    window.addEventListener('keydown',(e)=>{     
+      const target = e.target;
+      const isTyping =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target.isContentEditable;
+
+      if (isTyping) return;
       if(e.key == "Alt"){
         holdingAlt = true
       }
