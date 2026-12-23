@@ -464,7 +464,6 @@ async function createEditor(mainscene,initialization,rawObject){
   const contextMenu = document.querySelector('#contextMenu');
   let out = false
   let htmlLayers = []
-  let copyOfHtmlLayers = []
   let copyTimeout;
 
   // Elements Event Listeners
@@ -578,29 +577,24 @@ composer.addPass( outputPass );
     disposeEverything()
     saveSceneState()
   })
-
-  layerSearch.addEventListener('input',(e)=>{
-    e.stopPropagation()
-    htmlLayers = []
-    layerContainer.childNodes.forEach((child)=>{
-      htmlLayers.push(child)
-    })
-    if(e.target.value){
-      copyOfHtmlLayers = htmlLayers.filter((element)=>{
+  function filterOutLayers(search) {
+    htmlLayers.map((element)=>{
         let name = element.querySelector('#LayerName').innerHTML.toLowerCase()
-        if(name.includes(e.target.value.toLowerCase().trim())){
-          return element
+        if(name.includes(search)){
+          element.style.display = ""
+        }else{
+          element.style.display = "none"
         }
       })
-      filteredLayersContainer.style.display = 'block'
-      layerContainer.style.display = 'none'
-      copyOfHtmlLayers.forEach((item)=>{
-        filteredLayersContainer.appendChild(item)
+  }
+  layerSearch.addEventListener('input',(e)=>{
+    e.stopPropagation()
+    if(e.target.value){
+      filterOutLayers(e.target.value.toLowerCase().trim())
+    }else{
+      htmlLayers.map((element)=>{
+          element.style.display = ""
       })
-    }else if(htmlLayers.length > 0){
-      filteredLayersContainer.style.display = 'none'
-      layerContainer.style.display = 'block'
-
     }
 
   })
@@ -5941,7 +5935,11 @@ animate()`
       handleTranformControlsAndBoxHelper(chosenLayer)
       layerFiltering(e.child)
       saveSceneState()
-
+      htmlLayers = []
+      layerContainer.childNodes.forEach((child)=>{
+        htmlLayers.push(child)
+      })
+      filterOutLayers(layerSearch.value.toLowerCase().trim())
     }
 
     // Export Code 
@@ -6048,6 +6046,10 @@ animate()`
         }
 
       layerFiltering(child)
+    })
+    htmlLayers = []
+    layerContainer.childNodes.forEach((child)=>{
+      htmlLayers.push(child)
     })
      if(initialization){
       saveSceneState()
