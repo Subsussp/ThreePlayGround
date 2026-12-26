@@ -2,6 +2,8 @@ import createRow from "../customHtmlElements/createRow.js"
 import createKeyElement from "../customHtmlElements/createKeyElement.js"
 import createSettingSelect from "../createSettingSelect.js"
 import {materialProperties} from "../vars/materialProperties.js"
+import {materials} from "../vars/materials.js"
+import appendMaterialParameters from "../appendMaterialParameters.js"
 
 const arrayOfMaterialNames = Object.keys(materialProperties)
 

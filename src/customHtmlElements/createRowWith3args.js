@@ -1,7 +1,8 @@
 import createRow from './createRow.js';
 import createKeyElement from "./createKeyElement.js";
 import createNumberInput from "./createNumberInput.js";
-
+import {initialMouseXPosition,setInitialMouseXPosition} from "../vars/initialMouseXPosition.js"
+import {initialMouseYPosition,setInitialMouseYPosition} from "../vars/initialMouseYPosition.js"
 export default function createRowWith3args(object,ObjectArgsValue,parent,key,offset){
     let row = createRow(key)
     let keyElement = createKeyElement(key)
@@ -11,40 +12,40 @@ export default function createRowWith3args(object,ObjectArgsValue,parent,key,off
     const mouseFirstArgHandler = (event) => {
       let Xmulti = event.clientX - initialMouseXPosition 
       let Ymulti = initialMouseYPosition - event.clientY
-      initialMouseXPosition = event.clientX 
-      initialMouseYPosition = event.clientY
+     setInitialMouseXPosition(event.clientX) 
+      setInitialMouseYPosition(event.clientY)
       numberInputValueControl(event,firstArg,offset, null, null,key,Xmulti,Ymulti)
       changeObjectTransformValueBasedOnMouseDrag(event,'x',firstArg,object,key);
     };
     const mouseSecondArgHandler = (event) => {
       let Xmulti = event.clientX - initialMouseXPosition 
       let Ymulti = initialMouseYPosition - event.clientY
-      initialMouseXPosition = event.clientX 
-      initialMouseYPosition = event.clientY
+     setInitialMouseXPosition(event.clientX) 
+      setInitialMouseYPosition(event.clientY)
       numberInputValueControl(event,secondArg,offset, null, null,key,Xmulti,Ymulti)
       changeObjectTransformValueBasedOnMouseDrag(event,'y',secondArg,object,key);
     };
     const mouseThirdArgHandler = (event) => {
       let Xmulti = event.clientX - initialMouseXPosition 
       let Ymulti = initialMouseYPosition - event.clientY
-      initialMouseXPosition = event.clientX 
-      initialMouseYPosition = event.clientY
+     setInitialMouseXPosition(event.clientX) 
+      setInitialMouseYPosition(event.clientY)
       numberInputValueControl(event,thirdArg,offset, null, null,key,Xmulti,Ymulti)
       changeObjectTransformValueBasedOnMouseDrag(event,'z',thirdArg,object,key);
   };
     firstArg.addEventListener("mousedown",(e)=>{
-      initialMouseXPosition = e.clientX
-      initialMouseYPosition = e.clientY
-      
+     setInitialMouseXPosition(e.clientX);
+      setInitialMouseYPosition(e.clientY
+   )   
       window.addEventListener("mousemove",mouseFirstArgHandler)
       window.addEventListener('mouseup',(e)=>{
         window.removeEventListener('mousemove',mouseFirstArgHandler)
     })
     })
     secondArg.addEventListener("mousedown",(e)=>{
-      initialMouseXPosition = e.clientX
-      initialMouseYPosition = e.clientY
-      
+     setInitialMouseXPosition(e.clientX);
+    setInitialMouseYPosition(e.clientY
+   )   
       window.addEventListener("mousemove",mouseSecondArgHandler)
       
       window.addEventListener('mouseup',(e)=>{
@@ -52,9 +53,9 @@ export default function createRowWith3args(object,ObjectArgsValue,parent,key,off
     })
     })
     thirdArg.addEventListener("mousedown",(e)=>{
-      initialMouseXPosition = e.clientX
-      initialMouseYPosition = e.clientY
-      
+     setInitialMouseXPosition(e.clientX);
+     setInitialMouseYPosition(e.clientY
+   )   
       window.addEventListener("mousemove",mouseThirdArgHandler)
       window.addEventListener('mouseup',(e)=>{
         window.removeEventListener('mousemove',mouseThirdArgHandler)

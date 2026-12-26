@@ -4,7 +4,10 @@ import createCheckBoxContainer from "../customHtmlElements/createCheckBoxContain
 import createTextInput from "../customHtmlElements/createTextInput.js"
 import createInfoDisplaySpan from "../customHtmlElements/createInfoDisplaySpan.js"
 import createRowWith3args from "../customHtmlElements/createRowWith3args.js"
+import {initialMouseXPosition} from "../vars/initialMouseXPosition.js"
+import {initialMouseYPosition} from "../vars/initialMouseYPosition.js"
 import * as THREE from "three"
+
 export default function createObjectPanel(object,panelContainer){
 let panel = document.createElement('div')
 panel.id = 'objectPanel'  

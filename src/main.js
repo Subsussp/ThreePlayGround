@@ -64,7 +64,11 @@ import createRowWith3args from "./customHtmlElements/createRowWith3args.js"
 import createSettingSelect from "./createSettingSelect.js"
 import createMaterialPanel from "./panels/createMaterialPanel.js"
 import {materialDefaultProperties} from "./vars/materialDefaultProperties.js"
-import {materialProperties} from "./vars/materialProperties.js"
+import createColorInput from "./customHtmlElements/createColorInput.js"
+import {materials} from "./vars/materials.js"
+import {spriteTexture} from "./vars/spriteTexture.js"
+import addActiveClass from "./html_css_animation/addActiveClass.js"
+import removeAllActiveClass from "./html_css_animation/removeAllActiveClass.js"
 
 export function makeWindow(element, preview) {
     interact(element)
@@ -462,7 +466,6 @@ async function createEditor(mainscene,initialization,rawObject){
   let names = {};
   let selectionBox;
   let renderer = new THREE.WebGLRenderer({antialias:true});
-  const spriteTexture =new THREE.TextureLoader().load("textures/sprite.jpg");
   const copyButton = document.querySelector(".copy-button");
   const code = document.querySelector("#language-js");
   let codecont = document.getElementById('language-jsContain');
@@ -852,67 +855,7 @@ composer.addPass( outputPass );
 
     },
   }
-  let materials = {
-    MeshBasicMaterial:{
-      args:[{color:'white',visible:true}]
-    },
-    ShaderMaterial:{
-      args:[{visible:true}]
-    },
-    MeshDepthMaterial:{
-      args:[{
-      depthPacking: THREE.RGBADepthPacking
-  }]
-    },
-    MeshNormalMaterial:{
-      args:[]
-    },
-    MeshPhongMaterial:{
-      args:[]
-    },
-    MeshPhysicalMaterial:{
-      args:[]
-    },
-    MeshStandardMaterial:{
-      args:[]
-    },
-    MeshToonMaterial:{
-      args:[]
-    },
-    PointsMaterial:{
-      args:[]
-    },
-    ShadowMaterial:{
-      args:[]
-    },
-    SpriteMaterial:{
-      args:[{ transparent: true, map:spriteTexture }],
-      Sprite:true
-    },
-    PointsMaterial:{
-      args:[{
-  color: 0x00ff00,
-  size: 20,
-  sizeAttenuation: false,
-}],
-      Points:true
-    },
-     LineBasicMaterial:{
-      args:[{ color: 0xffffff }],
-      Line:true
-    },
-    LineDashedMaterial:{
-      args:[ {
-        color: 0xffffff,
-        scale: 1,
-        dashSize: .1,
-        gapSize: .3,
 
-  } ],
-      Line:true
-    },
-
-  }
 
   
   const effects = {
@@ -3015,13 +2958,6 @@ void main() {
 
 
 
-  function createColorInput(color){
-    let colorInput = document.createElement('input')
-    colorInput.className = 'Color'
-    colorInput.type = "Color"
-    colorInput.value = color
-    return colorInput
-  }
 
   
 
@@ -3049,168 +2985,7 @@ void main() {
     feedbackTimer = setTimeout(() => bar.classList.remove("show"), duration);
   }
 
-  function appendMaterialParameters(material,container,initialize){
-    Object.entries(materialProperties[material.type]).forEach(property => {
-      let propertyName = property[0]
-      let objectMaterial = material
-      let propValue = initialize ? property[1].value : objectMaterial[propertyName]
-      let row = createRow(propertyName)
-      row.classList.add('removeable')
-      let keyElement = createKeyElement(propertyName)
-      row.appendChild(keyElement)
-      
-      if(property[1].type === "color"){
-        if(!initialize)propValue = '#' + propValue.getHexString()
-        let color = createColorInput(propValue)
-        color.addEventListener('input',(e)=>{
-          objectMaterial[propertyName].set(e.target.value)
-        })
-         row.appendChild(color)
-      }
-      if(property[1].type === "number"){
-        let number = createNumberInput(propValue)
-        number.addEventListener('input',(e)=>{
-          objectMaterial[propertyName] = +number.value
-        })
-        function valueHandler(event) {
-          let Xmulti = event.clientX - initialMouseXPosition 
-          let Ymulti = initialMouseYPosition - event.clientY
-          initialMouseXPosition = event.clientX 
-          initialMouseYPosition = event.clientY
-          numberInputValueControl(event,number,0.0020, property[1].min , property[1].max,'',Xmulti,Ymulti)     
-          objectMaterial[propertyName] = +number.value   
-        }
-        number.addEventListener('mousedown',(event)=>{
-          initialMouseXPosition = event.clientX 
-          initialMouseYPosition = event.clientY
-          window.addEventListener("mousemove",valueHandler)
-          window.addEventListener('mouseup',(e)=>{
-            window.removeEventListener('mousemove',valueHandler)
-        })
-        })
-        number.value = +objectMaterial[propertyName]
 
-         row.appendChild(number)
-
-      }
-      if(property[1].type === "boolean"){
-        let boolean = createCheckBoxInput(objectMaterial,property[0])
-        boolean.addEventListener('input',(e)=>{
-          objectMaterial[propertyName] = e.target.checked
-          objectMaterial.needsUpdate = true;              
-
-        })
-        
-        boolean.checked =  objectMaterial[propertyName] 
-        row.appendChild(boolean)
-      }
-      if(property[1].type === "select"){
-        let select = createSettingSelect()
-
-        select.style.textTransform = 'none'
-        Object.keys(property[1].options).forEach((optionName)=>{
-          let option = document.createElement('option')
-          option.innerText = optionName
-          select.append(option)
-        })
-
-        select.addEventListener('change',(e)=>{
-          objectMaterial[propertyName] = property[1].options[e.target.value]
-        })
-
-        select.value = Object.keys(property[1].options).find(key => property[1].options[key] === propValue);
-        row.appendChild(select)
-      
-      }
-      if(property[1].type === "texture"){
-        let square = document.createElement('div')
-        square.style.width = '30px'
-        square.style.height = '20px'
-        square.style.cursor = 'pointer'
-        square.style.backgroundColor = 'white'
-        square.addEventListener('click',(event)=>{
-          Photo.click()
-          functionAfterPhotoUpload = (url)=>{
-            const loader = new THREE.TextureLoader();
-            loader.load(url, (texture) => {
-             objectMaterial[propertyName] = texture;
-             objectMaterial.needsUpdate = true;              
-              URL.revokeObjectURL(url);
-            });
-          }
-
-        })
-        row.appendChild(square)
-
-      }
-      if(property[1].type === "vector2"){
-
-      }
-      if(property[1].type === "vector3"){
-
-      }
-      if(property[1].type === "vector4"){
-
-      }
-      if(property[1].type === "string"){                
-
-        let text = document.createElement('textarea')
-        text.addEventListener('keydown',(e)=>{
-          e.stopPropagation()   
-        })
-        text.addEventListener('input',(e)=>{
-          e.stopPropagation()
-          if(timeOutHandle){
-            clearTimeout(timeOutHandle)
-          }
-          timeOutHandle = setTimeout(() => {
-            objectMaterial[propertyName]= e.target.value
-            objectMaterial.needsUpdate = true
-
-          }, 1900);
-          
-        })
-        text.innerText = objectMaterial[propertyName]
-        row.appendChild(text)
-        if(propertyName == "fragmentShader"){
-          let previewShader = document.createElement('div')
-          previewShader.innerText = "⦵"
-          previewShader.style.color = "white"
-          previewShader.style.width = "30px"
-          previewShader.style.height = "15px"
-          previewShader.style.scale = "1.5"
-          previewShader.style.display = "flex"
-          previewShader.style.justifyContent = "center"
-          previewShader.style.alignItems = "center"
-          previewShader.addEventListener('click',(e)=>{
-            document.querySelectorAll(".shader-related").forEach((e)=>e.style.display = "block")
-            if(!fragmentShaderPreview){
-              fragmentShaderPreview = new ShaderPreview(
-                document.querySelector("#shader-preview"),
-                objectMaterial[propertyName]
-              );
-              codeEditor.setValue(objectMaterial[propertyName])
-              codeEditor.setOnChange((code)=>{
-                clearTimeout(timeoutShader)
-                timeoutShader = setTimeout(() => {
-                  fragmentShaderPreview.updateShader(code)
-                    objectMaterial[propertyName] = code
-                    objectMaterial.needsUpdate = true
-
-                }, 400);
-              });
-              makeWindow(
-                document.querySelector("#shader-preview"),
-                fragmentShaderPreview
-              );
-            }
-          })
-          row.appendChild(previewShader)
-        }
-      }
-      container.append(row)
-    });
-  }
   function saveSettingState(){
     window.localStorage.setItem('setting',JSON.stringify(settings))
     saveSceneState()
