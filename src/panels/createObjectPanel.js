@@ -4,11 +4,12 @@ import createCheckBoxContainer from "../customHtmlElements/createCheckBoxContain
 import createTextInput from "../customHtmlElements/createTextInput.js"
 import createInfoDisplaySpan from "../customHtmlElements/createInfoDisplaySpan.js"
 import createRowWith3args from "../customHtmlElements/createRowWith3args.js"
-import {initialMouseXPosition} from "../vars/initialMouseXPosition.js"
-import {initialMouseYPosition} from "../vars/initialMouseYPosition.js"
+import {initialMouseXPosition,setInitialMouseXPosition} from "../vars/initialMouseXPosition.js"
+import {initialMouseYPosition,setInitialMouseYPosition} from "../vars/initialMouseYPosition.js"
+
 import * as THREE from "three"
 
-export default function createObjectPanel(object,panelContainer){
+export default function createObjectPanel(object,panelContainer,SelectionBox,TC){
 let panel = document.createElement('div')
 panel.id = 'objectPanel'  
 
@@ -71,15 +72,15 @@ panel.appendChild(typeRow)
 
 panel.appendChild(row1)
 // position
-createRowWith3args(object,[object.position.x,object.position.y,object.position.z],panel,'position',.020)
+createRowWith3args(object,[object.position.x,object.position.y,object.position.z],panel,'position',.020,SelectionBox,TC)
 
 if(object?.type == 'Mesh' || object?.type == 'Group' || object?.type == 'Object3D'){  
 Object.keys(object).forEach((key)=>{    
 if(key == 'rotation'){
-    createRowWith3args(object,[object.rotation.x,object.rotation.y,object.rotation.z],panel,key,1)
+    createRowWith3args(object,[object.rotation.x,object.rotation.y,object.rotation.z],panel,key,1,SelectionBox,TC)
 }
 if(key == 'scale'){
-    createRowWith3args(object,[object.scale.x,object.scale.y,object.scale.z],panel,key,.020  )
+    createRowWith3args(object,[object.scale.x,object.scale.y,object.scale.z],panel,key,.020 ,SelectionBox,TC )
 }
 if(key == 'castShadow'){
     let row = createRow(key)
@@ -125,16 +126,18 @@ if(lightProperties[object.type][key].type == 'number'){
     function lightMouseMovementHandler(event){
     let Xmulti = event.clientX - initialMouseXPosition 
     let Ymulti = initialMouseYPosition - event.clientY
-    initialMouseXPosition = event.clientX 
-    initialMouseYPosition = event.clientY
+    setInitialMouseXPosition(event.clientX); 
+
+    setInitialMouseYPosition(event.clientY);
     numberInputValueControl(event,number,lightProperties[object.type][key].step,lightProperties[object.type][key].min,lightProperties[object.type][key].max,key,Xmulti,Ymulti)
     changeObjectValue(object,key,number)
 
     }
     number.addEventListener('mousedown',(e)=>{
-    initialMouseXPosition = e.clientX
-    initialMouseYPosition = e.clientY
-    window.addEventListener("mousemove",lightMouseMovementHandler)
+    setInitialMouseXPosition(e.clientX
+   ); 
+   setInitialMouseYPosition(e.clientY
+   ); window.addEventListener("mousemove",lightMouseMovementHandler)
     window.addEventListener('mouseup',(e)=>{
         window.removeEventListener('mousemove',lightMouseMovementHandler)
     })})

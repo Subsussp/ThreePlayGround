@@ -3,7 +3,10 @@ import createKeyElement from "./createKeyElement.js";
 import createNumberInput from "./createNumberInput.js";
 import {initialMouseXPosition,setInitialMouseXPosition} from "../vars/initialMouseXPosition.js"
 import {initialMouseYPosition,setInitialMouseYPosition} from "../vars/initialMouseYPosition.js"
-export default function createRowWith3args(object,ObjectArgsValue,parent,key,offset){
+import numberInputValueControl from "../numberInputValueControl.js"
+import changeObjectTransformValueBasedOnMouseDrag from "../changeObjectTransformValueBasedOnMouseDrag.js"
+import changeObjectValue from "../changeObjectValue.js"
+export default function createRowWith3args(object,ObjectArgsValue,parent,key,offset,selectionBox,TC){
     let row = createRow(key)
     let keyElement = createKeyElement(key)
     let firstArg = createNumberInput(key == 'rotation' ? (ObjectArgsValue[0] * 180 / Math.PI).toFixed(2) +  '°': ObjectArgsValue[0].toFixed(3))
@@ -15,7 +18,7 @@ export default function createRowWith3args(object,ObjectArgsValue,parent,key,off
      setInitialMouseXPosition(event.clientX) 
       setInitialMouseYPosition(event.clientY)
       numberInputValueControl(event,firstArg,offset, null, null,key,Xmulti,Ymulti)
-      changeObjectTransformValueBasedOnMouseDrag(event,'x',firstArg,object,key);
+      changeObjectTransformValueBasedOnMouseDrag(event,'x',firstArg,object,key,selectionBox,TC);
     };
     const mouseSecondArgHandler = (event) => {
       let Xmulti = event.clientX - initialMouseXPosition 
@@ -23,7 +26,7 @@ export default function createRowWith3args(object,ObjectArgsValue,parent,key,off
      setInitialMouseXPosition(event.clientX) 
       setInitialMouseYPosition(event.clientY)
       numberInputValueControl(event,secondArg,offset, null, null,key,Xmulti,Ymulti)
-      changeObjectTransformValueBasedOnMouseDrag(event,'y',secondArg,object,key);
+      changeObjectTransformValueBasedOnMouseDrag(event,'y',secondArg,object,key,selectionBox,TC);
     };
     const mouseThirdArgHandler = (event) => {
       let Xmulti = event.clientX - initialMouseXPosition 
@@ -31,7 +34,7 @@ export default function createRowWith3args(object,ObjectArgsValue,parent,key,off
      setInitialMouseXPosition(event.clientX) 
       setInitialMouseYPosition(event.clientY)
       numberInputValueControl(event,thirdArg,offset, null, null,key,Xmulti,Ymulti)
-      changeObjectTransformValueBasedOnMouseDrag(event,'z',thirdArg,object,key);
+      changeObjectTransformValueBasedOnMouseDrag(event,'z',thirdArg,object,key,selectionBox,TC);
   };
     firstArg.addEventListener("mousedown",(e)=>{
      setInitialMouseXPosition(e.clientX);

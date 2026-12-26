@@ -6,10 +6,12 @@ import createInfoDisplaySpan from "../customHtmlElements/createInfoDisplaySpan.j
 import createNumberInput from "../customHtmlElements/createNumberInput.js"
 import {initialMouseXPosition} from "../vars/initialMouseXPosition.js"
 import {initialMouseYPosition} from "../vars/initialMouseYPosition.js"
+import { VertexNormalsHelper } from 'three/addons/helpers/VertexNormalsHelper.js';
 
 import * as THREE from "three"
 
 export default function createGeometryPanel(object,panelContainer){
+let vertexNormalsHelper;
 let panel = document.createElement('div')
 let divForButtons = document.createElement('div')
 let computeTangents = createCustomButtonElement('compute Tangents')

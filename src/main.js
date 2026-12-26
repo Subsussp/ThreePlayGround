@@ -45,7 +45,6 @@ import { KaleidoShader } from 'three/addons/shaders/KaleidoShader.js';
 // import { FreiChenShader } from 'three/addons/shaders/FreiChenShader.js';
 // import { ColorCorrectionShader } from 'three/addons/shaders/ColorCorrectionShader.js';
 // import { GammaCorrectionShader } from 'three/addons/shaders/GammaCorrectionShader.js';
-import { VertexNormalsHelper } from 'three/addons/helpers/VertexNormalsHelper.js';
 import Sortable from "sortablejs";
 import { EditorView,basicSetup } from "codemirror";
 import { glsl } from "@actualwave/codemirror-lang-glsl";
@@ -58,7 +57,6 @@ import createEffectPanel from "./panels/createEffectPanel.js"
 import createGeometryPanel from "./panels/createGeometryPanel.js"
 import createRow from "./customHtmlElements/createRow.js"
 import createKeyElement from "./customHtmlElements/createKeyElement.js"
-import createCheckBoxInput from "./customHtmlElements/createCheckBoxInput.js"
 import createNumberInput from "./customHtmlElements/createNumberInput.js"
 import createRowWith3args from "./customHtmlElements/createRowWith3args.js"
 import createSettingSelect from "./createSettingSelect.js"
@@ -69,6 +67,8 @@ import {materials} from "./vars/materials.js"
 import {spriteTexture} from "./vars/spriteTexture.js"
 import addActiveClass from "./html_css_animation/addActiveClass.js"
 import removeAllActiveClass from "./html_css_animation/removeAllActiveClass.js"
+import {initialMouseXPosition,setInitialMouseXPosition} from "./vars/initialMouseXPosition.js"
+import {initialMouseYPosition,setInitialMouseYPosition} from "./vars/initialMouseYPosition.js"
 
 export function makeWindow(element, preview) {
     interact(element)
@@ -335,8 +335,7 @@ codeEditor.setOnChange((code) => {
   }, 300);
 })
 const rayCast = new THREE.Raycaster()
-let initialMouseXPosition;
-let initialMouseYPosition;
+
 let layerObjects = [];
 let cameras = {
   'PerspectiveCamera':{
@@ -459,7 +458,6 @@ async function createEditor(mainscene,initialization,rawObject){
   let MainRealscene;
   let mainCamera;
   let mainCameraParam = [ 75, window.innerWidth / window.innerHeight, 0.1, 10000 ];
-  let vertexNormalsHelper;
   let animationId;
   let controls;
   let TC;
@@ -2183,16 +2181,16 @@ void main() {
         function fogNearHandleMovement(event){
           let Xmulti = event.clientX - initialMouseXPosition 
           let Ymulti = initialMouseYPosition - event.clientY
-          initialMouseXPosition = event.clientX 
-          initialMouseYPosition = event.clientY
+          setInitialMouseXPosition(event.clientX); 
+          setInitialMouseYPosition(event.cli);entY
           numberInputValueControl(event,fogNear,0.020, 0.000, 999999999,'',Xmulti,Ymulti)
           MainRealscene.fog.near = +fogNear.value
         }
         function fogFarHandleMovement(event){
           let Xmulti = event.clientX - initialMouseXPosition 
           let Ymulti = initialMouseYPosition - event.clientY
-          initialMouseXPosition = event.clientX 
-          initialMouseYPosition = event.clientY
+          setInitialMouseXPosition(event.clientX); 
+          setInitialMouseYPosition(event.cli);entY
           numberInputValueControl(event,fogFar,0.020, 0.000, 999999999,'',Xmulti,Ymulti)
             MainRealscene.fog.far = +fogFar.value
 
@@ -2200,16 +2198,16 @@ void main() {
         function fogDensityHandleMovement(event){
           let Xmulti = event.clientX - initialMouseXPosition 
           let Ymulti = initialMouseYPosition - event.clientY
-          initialMouseXPosition = event.clientX 
-          initialMouseYPosition = event.clientY
+          setInitialMouseXPosition(event.clientX); 
+          setInitialMouseYPosition(event.cli);entY
           numberInputValueControl(event,fogExpoDensity,0.00020, 0.0000, 0.100,'',Xmulti,Ymulti)
             MainRealscene.fog.density = +fogExpoDensity.value
             
         }
 
         fogNear.addEventListener("mousedown",(e)=>{
-          initialMouseXPosition = e.clientX
-          initialMouseYPosition = e.clientY
+          setInitialMouseXPosition(e.clientX
+   );       setInitialMouseYPosition(e.clientY);
           
           window.addEventListener("mousemove",fogNearHandleMovement)
           window.addEventListener('mouseup',(e)=>{
@@ -2221,8 +2219,8 @@ void main() {
         })
 
         fogFar.addEventListener("mousedown",(e)=>{
-          initialMouseXPosition = e.clientX
-          initialMouseYPosition = e.clientY
+          setInitialMouseXPosition(e.clientX
+   );       setInitialMouseYPosition(e.clientY);
           
           window.addEventListener("mousemove",fogFarHandleMovement)
           window.addEventListener('mouseup',(e)=>{
@@ -2234,8 +2232,8 @@ void main() {
         })
 
         fogExpoDensity.addEventListener("mousedown",(e)=>{
-          initialMouseXPosition = e.clientX
-          initialMouseYPosition = e.clientY
+          setInitialMouseXPosition(e.clientX
+   );       setInitialMouseYPosition(e.clientY);
           
           window.addEventListener("mousemove",fogDensityHandleMovement)
           window.addEventListener('mouseup',(e)=>{
@@ -2676,7 +2674,7 @@ void main() {
       meshComponentContainer.appendChild(label)
       label.addEventListener("click",selectLabel)
       // console.log(chosenLayer)
-      createObjectPanel(chosenLayer,panelContainer)
+      createObjectPanel(chosenLayer,panelContainer,selectionBox,TC)
       if(chosenLayer?.geometry) {
         let label = document.createElement('div')
         label.classList.add('vertwr')
@@ -3042,56 +3040,9 @@ void main() {
 
   }
 
-  function formatNumber(value, decimals = 3) {
-  const rounded = Number(value.toFixed(decimals));
-  return rounded === 0 ? "0" : rounded.toFixed(decimals);
-}
 
-  function numberInputValueControl(event,element,offset,min,max,key,Xmulti,Ymulti,fixNum){ 
-    
-    if(key != "rotation"){      
-      let newValue = formatNumber(+element.value + offset * (Xmulti + Ymulti),fixNum !== undefined ? fixNum : 3) 
-      if(Number.isFinite(min) && Number.isFinite(max) ){
-        if(min <= newValue && max >= newValue){
-          element.value = newValue
-        }else if(min >= newValue){          
-          element.value = formatNumber(min,fixNum !== undefined ? fixNum : 3)
-        }else{
-          element.value = formatNumber(max,fixNum !== undefined ? fixNum : 3)
-        }
-      }else{
-        element.value = newValue
-      }
-    }else{
-      let newValue = (+element.value.replace('°','')+ offset * (Xmulti + Ymulti)).toFixed(fixNum !== undefined ? fixNum : 2) 
-      if(Number.isFinite(min) && Number.isFinite(max) ){
-        if(min <= newValue && max >= newValue){
-          element.value = `${(element.value.replace('°','')+ offset * (Xmulti + Ymulti) ).toFixed(fixNum !== undefined ? fixNum : 2)}°` 
-        }
-      }else{
-        element.value = `${(+element.value.replace('°','')+ offset * (Xmulti + Ymulti) ).toFixed(fixNum !== undefined ? fixNum : 2)}°` 
-      }
-    }
-  }
 
-  function changeObjectValue(object,key,element){
-    object[key] = +element.value
-  }
 
-  function changeObjectTransformValueBasedOnMouseDrag(event,valueSymbol,element,object,key){
-    
-    if((object?.isLight || object?.userData?.userData?.isTarget) && object?.userData.object){    
-      mainScene.getObjectByProperty('uuid', object.userData.object).update()
-    }
-    if(key != "rotation" ){
-      object[key]['set'+ valueSymbol.toUpperCase()](+element.value)
-    }else{
-      object[key][valueSymbol] = +(((+(element.value.replace('°','')) / 180 * Math.PI)))
-    }
-    object.updateMatrixWorld(true);
-    selectionBox.update()
-    TC.update()  
-  }
   function addOrRemoveVertices() {
     if(vertexEditing){
       vertexEdit.classList.add('beforeChecked');
@@ -3663,7 +3614,7 @@ animate()`
     let panelContainer = document.createElement('div')
     panelContainer.id = "panelContainer"
 
-    createRowWith3args(mainScene,[mainScene.position.x,mainScene.position.y,mainScene.position.z],panel1,'position',0.020)
+    createRowWith3args(mainScene,[mainScene.position.x,mainScene.position.y,mainScene.position.z],panel1,'position',0.020,selectionBox,TC)
 
 
     panelContainer.appendChild(panel1)
