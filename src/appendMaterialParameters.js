@@ -5,6 +5,9 @@ import createCheckBoxInput from "./customHtmlElements/createCheckBoxInput.js"
 import createSettingSelect from "./createSettingSelect.js"
 import {materialProperties} from "./vars/materialProperties.js"
 import createColorInput from "./customHtmlElements/createColorInput.js"
+import {initialMouseXPosition,setInitialMouseXPosition} from "./vars/initialMouseXPosition.js"
+import {initialMouseYPosition,setInitialMouseYPosition} from "./vars/initialMouseYPosition.js"
+import numberInputValueControl from "./numberInputValueControl.js"
 
 export default function appendMaterialParameters(material,container,initialize){
     Object.entries(materialProperties[material.type]).forEach(property => {
@@ -32,14 +35,14 @@ export default function appendMaterialParameters(material,container,initialize){
         function valueHandler(event) {
           let Xmulti = event.clientX - initialMouseXPosition 
           let Ymulti = initialMouseYPosition - event.clientY
-          initialMouseXPosition = event.clientX 
-          initialMouseYPosition = event.clientY
+          setInitialMouseXPosition(event.clientX) 
+          setInitialMouseYPosition(event.clientY)
           numberInputValueControl(event,number,0.0020, property[1].min , property[1].max,'',Xmulti,Ymulti)     
           objectMaterial[propertyName] = +number.value   
         }
         number.addEventListener('mousedown',(event)=>{
-          initialMouseXPosition = event.clientX 
-          initialMouseYPosition = event.clientY
+          setInitialMouseXPosition(event.clientX) 
+          setInitialMouseYPosition(event.clientY)
           window.addEventListener("mousemove",valueHandler)
           window.addEventListener('mouseup',(e)=>{
             window.removeEventListener('mousemove',valueHandler)

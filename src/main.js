@@ -678,7 +678,7 @@ composer.addPass( outputPass );
         exporter.parse(copyOfChildren,function (result){
           saveBuffer(exportFileExtention == 'GLTF' ? JSON.stringify(result, null, 2) : result, `scene.${element.target.innerText.toLowerCase()}`)
         })
-      }else if(exportFileExtention.toLowerCase() == 'stl' || exportFileExtention.toLowerCase() == 'stl' ){
+      }else if(exportFileExtention.toLowerCase() == 'stl' ){
         //stl exporter
         const { STLExporter }= await import('three/addons/exporters/STLExporter.js');
         let exporter = new STLExporter();
@@ -691,9 +691,9 @@ composer.addPass( outputPass );
             );
         }))]
         const result = exporter.parse(newScene,{binary:true})
-        saveBuffer(exportFileExtention == 'GLTF' ? JSON.stringify(result, null, 2) : result, `scene.${element.target.innerText.toLowerCase()}`)
+        saveBuffer(result, `scene.${element.target.innerText.toLowerCase()}`)
       }
-      else if(exportFileExtention.toLowerCase() == 'ply' || exportFileExtention.toLowerCase() == 'ply' ){
+      else if(exportFileExtention.toLowerCase() == 'ply' ){
         const { PLYExporter }= await import('three/addons/exporters/PLYExporter.js');
         let exporter = new PLYExporter();
         let newScene = mainScene.clone()
@@ -705,10 +705,10 @@ composer.addPass( outputPass );
             );
         }))]
         exporter.parse(newScene,function (result){
-          saveBuffer(exportFileExtention == 'GLTF' ? JSON.stringify(result, null, 2) : result, `scene.${element.target.innerText.toLowerCase()}`)
+          saveBuffer(result, `scene.${element.target.innerText.toLowerCase()}`)
         })
       }
-      else if(exportFileExtention.toLowerCase() == 'obj' || exportFileExtention.toLowerCase() == 'obj' ){
+      else if(exportFileExtention.toLowerCase() == 'obj' ){
         const { OBJExporter }= await import('three/addons/exporters/OBJExporter.js');
         let exporter = new OBJExporter();
         let newScene = mainScene.clone()
@@ -720,8 +720,24 @@ composer.addPass( outputPass );
             );
         }))]
         let result = exporter.parse(newScene)
-        saveBuffer(exportFileExtention == 'GLTF' ? JSON.stringify(result, null, 2) : result, `scene.${element.target.innerText.toLowerCase()}`)
+        saveBuffer(result, `scene.${element.target.innerText.toLowerCase()}`)
 
+      }
+      else if(exportFileExtention.toLowerCase() == 'usdz'){
+        const { USDZExporter }= await import('three/addons/exporters/USDZExporter.js');
+        let exporter = new USDZExporter();
+
+        let newScene = mainScene.clone()
+        newScene.children = [...(mainScene.children.filter((child) => {
+            return !(
+                child?.isTransformControls ||
+                child.name === "TransformControlsHelper" ||
+                child?.userData?.isVertexNormalsHelper
+            );
+        }))]
+        let result = exporter.parse(newScene)
+        saveBuffer(result, `scene.${element.target.innerText.toLowerCase()}`)
+ 
       }
 
     })

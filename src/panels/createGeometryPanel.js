@@ -4,8 +4,10 @@ import createCustomButtonElement from "../customHtmlElements/createCustomButtonE
 import createTextInput from "../customHtmlElements/createTextInput.js"
 import createInfoDisplaySpan from "../customHtmlElements/createInfoDisplaySpan.js"
 import createNumberInput from "../customHtmlElements/createNumberInput.js"
-import {initialMouseXPosition} from "../vars/initialMouseXPosition.js"
-import {initialMouseYPosition} from "../vars/initialMouseYPosition.js"
+import numberInputValueControl from "../numberInputValueControl.js"
+import {initialMouseXPosition,setInitialMouseXPosition} from "../vars/initialMouseXPosition.js"
+import {initialMouseYPosition,setInitialMouseYPosition} from "../vars/initialMouseYPosition.js"
+
 import { VertexNormalsHelper } from 'three/addons/helpers/VertexNormalsHelper.js';
 
 import * as THREE from "three"
@@ -84,16 +86,16 @@ if(properties){
     function GeometryParamsMouseMovementHandler(event){
         let Xmulti = event.clientX - initialMouseXPosition 
         let Ymulti = initialMouseYPosition - event.clientY
-        initialMouseXPosition = event.clientX 
-        initialMouseYPosition = event.clientY
+        setInitialMouseXPosition(event.clientX); 
+        setInitialMouseYPosition(event.clientY);
         numberInputValueControl(event,numberInput,key.includes('Segments') ? 1 :0.020,key.includes('Segments') ? 1 :0.0,1000,key,Xmulti,Ymulti,key.includes('Segments') ? 0 : undefined)
         properties[key] = numberInput.value
         object.geometry = new THREE[object.geometry.type](...Object.values(properties))
     }
     numberInput.addEventListener('mousedown',(e)=>{
-        initialMouseXPosition = e.clientX
-        initialMouseYPosition = e.clientY
-        window.addEventListener("mousemove",GeometryParamsMouseMovementHandler)
+        setInitialMouseXPosition(e.clientX
+   );     setInitialMouseYPosition(e.clientY
+   );     window.addEventListener("mousemove",GeometryParamsMouseMovementHandler)
         window.addEventListener('mouseup',(e)=>{
         window.removeEventListener('mousemove',GeometryParamsMouseMovementHandler)
     })})
