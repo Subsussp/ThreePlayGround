@@ -2680,7 +2680,7 @@ void main() {
         label.classList.add('vertwr')
         label.innerHTML ='Geometry'
         label.addEventListener("click",selectLabel)
-        createGeometryPanel(chosenLayer,panelContainer)
+        createGeometryPanel(chosenLayer,panelContainer,mainScene)
         meshComponentContainer.appendChild(label)
         
       }

@@ -4,6 +4,7 @@ import createSettingSelect from "../createSettingSelect.js"
 import {materialProperties} from "../vars/materialProperties.js"
 import {materials} from "../vars/materials.js"
 import appendMaterialParameters from "../appendMaterialParameters.js"
+import * as THREE from "three"
 
 const arrayOfMaterialNames = Object.keys(materialProperties)
 

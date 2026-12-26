@@ -10,7 +10,7 @@ import { VertexNormalsHelper } from 'three/addons/helpers/VertexNormalsHelper.js
 
 import * as THREE from "three"
 
-export default function createGeometryPanel(object,panelContainer){
+export default function createGeometryPanel(object,panelContainer,mainScene){
 let vertexNormalsHelper;
 let panel = document.createElement('div')
 let divForButtons = document.createElement('div')
