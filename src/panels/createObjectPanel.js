@@ -16,7 +16,6 @@ import changeObjectValue from "../extraFunctions/changeObjectValue.js"
 export default function createObjectPanel(object,panelContainer,SelectionBox,TC,mainCamera,mainScene,orthoThree,layerContainer,show,chosenLayer){
     let panel = document.createElement('div')
     panel.id = 'objectPanel'  
-    panel.style.display = show ? "block" : 'none'
     // name & uuid 
     let row = createRow('name')
     let keyElement = createKeyElement('name')
@@ -44,6 +43,8 @@ export default function createObjectPanel(object,panelContainer,SelectionBox,TC,
     let tkeyElement = createKeyElement('type')
 
     if(object.userData.name == "Camera"){
+        panel.style.display = show ? "block" : 'none'
+
         function handleCameraSelection() {        
             let typeSelect = createSettingSelect()
             Object.keys(cameras).forEach((name)=>{

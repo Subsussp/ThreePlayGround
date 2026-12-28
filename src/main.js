@@ -75,7 +75,7 @@ import createCustomText from "./customHtmlElements/createCustomText.js"
 import numberInputValueControl from "./extraFunctions/numberInputValueControl.js";
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
-
+THREE.ObjectLoader.registerGeometry('TextGeometry', TextGeometry);
 export function makeWindow(element, preview) {
     interact(element)
         .draggable({
@@ -2204,6 +2204,13 @@ void main() {
 }`
 
   let geo = new THREE.PlaneGeometry(20,20,10,10)
+  let textgeo = new TextGeometry( 'Hello world!', {
+      font: font,
+      size: 2,
+      depth: 5,
+      curveSegments: 12
+    } )
+  textgeo.parameters.options.text = "Hello world!";
   const customPresets = {
     sprite: {
      mesh: new THREE.Sprite( spmaterial.clone() ),
@@ -2264,12 +2271,7 @@ void main() {
       )
   },text:{
     mesh:
-    new THREE.Mesh( new TextGeometry( 'Hello world!', {
-      font: font,
-      size: 2,
-      depth: 5,
-      curveSegments: 12
-    } )
+    new THREE.Mesh(textgeo
       , new THREE.MeshNormalMaterial())
   }
   }

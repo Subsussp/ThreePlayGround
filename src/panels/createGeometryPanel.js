@@ -11,6 +11,7 @@ import {initialMouseYPosition,setInitialMouseYPosition} from "../vars/initialMou
 import { VertexNormalsHelper } from 'three/addons/helpers/VertexNormalsHelper.js';
 
 import * as THREE from "three"
+import createCustomText from "../customHtmlElements/createCustomText.js"
 
 export default function createGeometryPanel(object,panelContainer,mainScene){
 let vertexNormalsHelper;
@@ -80,27 +81,35 @@ panel.appendChild(row)
 let properties = object.geometry.parameters
 if(properties){
     Object.keys(properties).forEach((key)=>{
-    let row = createRow(key)
-    let keyElement = createKeyElement(key)
-    let numberInput = createNumberInput(object.geometry.parameters[key])
-    function GeometryParamsMouseMovementHandler(event){
-        let Xmulti = event.clientX - initialMouseXPosition 
-        let Ymulti = initialMouseYPosition - event.clientY
-        setInitialMouseXPosition(event.clientX); 
-        setInitialMouseYPosition(event.clientY);
-        numberInputValueControl(event,numberInput,key.includes('Segments') ? 1 :0.020,key.includes('Segments') ? 1 :0.0,1000,key,Xmulti,Ymulti,key.includes('Segments') ? 0 : undefined)
-        properties[key] = numberInput.value
-        object.geometry = new THREE[object.geometry.type](...Object.values(properties))
+        let row = createRow(key)
+        let keyElement = createKeyElement(key)
+    if(object.geometry.type == 'TextGeometry'){
+    // !todo
+    }else if(object.geometry.type == 'idk'){
+    // !todo
+    }else{
+
+        let numberInput = createNumberInput(object.geometry.parameters[key])
+        function GeometryParamsMouseMovementHandler(event){
+            let Xmulti = event.clientX - initialMouseXPosition 
+            let Ymulti = initialMouseYPosition - event.clientY
+            setInitialMouseXPosition(event.clientX); 
+            setInitialMouseYPosition(event.clientY);
+            numberInputValueControl(event,numberInput,key.includes('Segments') ? 1 :0.020,key.includes('Segments') ? 1 :0.0,1000,key,Xmulti,Ymulti,key.includes('Segments') ? 0 : undefined)
+            properties[key] = numberInput.value
+            object.geometry = new THREE[object.geometry.type](...Object.values(properties))
+        }
+        numberInput.addEventListener('mousedown',(e)=>{
+            setInitialMouseXPosition(e.clientX
+    );     setInitialMouseYPosition(e.clientY
+    );     window.addEventListener("mousemove",GeometryParamsMouseMovementHandler)
+            window.addEventListener('mouseup',(e)=>{
+            window.removeEventListener('mousemove',GeometryParamsMouseMovementHandler)
+        })})
+        row.append(keyElement,numberInput)
     }
-    numberInput.addEventListener('mousedown',(e)=>{
-        setInitialMouseXPosition(e.clientX
-   );     setInitialMouseYPosition(e.clientY
-   );     window.addEventListener("mousemove",GeometryParamsMouseMovementHandler)
-        window.addEventListener('mouseup',(e)=>{
-        window.removeEventListener('mousemove',GeometryParamsMouseMovementHandler)
-    })})
-    row.append(keyElement,numberInput)
-    panel.appendChild(row)
+
+        panel.appendChild(row)
     })
 }
 if(object.geometry?.index){
