@@ -69,7 +69,7 @@ import addActiveClass from "./html_css_animation/addActiveClass.js"
 import removeAllActiveClass from "./html_css_animation/removeAllActiveClass.js"
 import {initialMouseXPosition,setInitialMouseXPosition} from "./vars/initialMouseXPosition.js"
 import {initialMouseYPosition,setInitialMouseYPosition} from "./vars/initialMouseYPosition.js"
-import { camera } from "./vars/cameraName.js";
+import { chosenCamera ,setChosenCamera} from "./vars/chosenCamera.js";
 export function makeWindow(element, preview) {
     interact(element)
         .draggable({
@@ -448,6 +448,7 @@ async function createEditor(mainscene,initialization,rawObject){
   let mainScene;
   let MainRealscene;
   let mainCamera;
+  let orthoCamera;
   let mainCameraParam = [ 75, window.innerWidth / window.innerHeight, 0.1, 10000 ];
   let animationId;
   let controls;
@@ -2681,7 +2682,7 @@ void main() {
       meshComponentContainer.appendChild(label)
       label.addEventListener("click",selectLabel)
       // console.log(chosenLayer)
-      createObjectPanel(chosenLayer,panelContainer,selectionBox,TC,mainCamera)
+      createObjectPanel(chosenLayer,panelContainer,selectionBox,TC,mainCamera,MainRealscene,orthoCamera)
       if(chosenLayer?.geometry) {
         let label = document.createElement('div')
         label.classList.add('vertwr')
@@ -2689,7 +2690,6 @@ void main() {
         label.addEventListener("click",selectLabel)
         createGeometryPanel(chosenLayer,panelContainer,mainScene)
         meshComponentContainer.appendChild(label)
-        
       }
       if(chosenLayer?.material) {
         let label = document.createElement('div')
@@ -3518,8 +3518,8 @@ animate()`
 
 
     mainCamera = new THREE.PerspectiveCamera(...mainCameraParam);
-    let orthoCamera = new THREE.OrthographicCamera( window.innerWidth / - 2, window.innerWidth  / 2, window.innerHeight  / 2, window.innerHeight  / - 2, 1, 1000);
-    
+    orthoCamera = new THREE.OrthographicCamera( window.innerWidth / - 2, window.innerWidth  / 2, window.innerHeight  / 2, window.innerHeight  / - 2, 1, 1000);
+    setChosenCamera(mainCamera)
     if(rawObject){    
       if(rawObject?.effectsNames?.length ?? 0 > 0){
           mainComposer = new EffectComposer(mainRenderer)
@@ -3571,6 +3571,7 @@ animate()`
     mainScene.name = 'Scene'
     MainRealscene.background = SCENE_DEFAULT_BACKGROUND_COLOR
     MainRealscene.add(mainCamera)
+    MainRealscene.add(orthoCamera)
     MainRealscene.add(AxesHelper)
     MainRealscene.add(GridHelper)
     MainRealscene.add(mainScene)
@@ -3590,7 +3591,7 @@ animate()`
       if(mainComposer){
         mainComposer.render()
       }else{
-        camera == "PerspectiveCamera" ?mainRenderer.render(MainRealscene,mainCamera) :mainRenderer.render(MainRealscene,orthoCamera)
+        chosenCamera.type == "PerspectiveCamera" ?mainRenderer.render(MainRealscene,mainCamera) :mainRenderer.render(MainRealscene,orthoCamera)
       }
     }
     animate()

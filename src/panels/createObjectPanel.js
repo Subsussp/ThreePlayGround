@@ -10,8 +10,9 @@ import createSettingSelect from "../createSettingSelect.js"
 import * as THREE from "three"
 import { cameras } from "../vars/cameras.js"
 import createNumberInput from "../customHtmlElements/createNumberInput.js"
-import {camera,setCamera}from "../vars/cameraName.js"
-export default function createObjectPanel(object,panelContainer,SelectionBox,TC,mainCamera){
+import { chosenCamera, setChosenCamera } from "../vars/chosenCamera.js";
+
+export default function createObjectPanel(object,panelContainer,SelectionBox,TC,mainCamera,mainScene,orthoThree){
 let panel = document.createElement('div')
 panel.id = 'objectPanel'  
 
@@ -22,8 +23,8 @@ let TextInput = createTextInput()
 let row1 = createRow('uuid')
 let keyElement1 = createKeyElement('uuid')
 let TextInput1 = createTextInput()
-TextInput1.disabled = true
-TextInput1.value = object.uuid
+TextInput1.disabled = true;
+TextInput1.value = object.uuid;
 row1.append(keyElement1,TextInput1)
 TextInput.value = object['name']
 TextInput.addEventListener('keydown',(e)=>{
@@ -42,9 +43,7 @@ if(object?.type){
 let typeRow = createRow('type')
 let tkeyElement = createKeyElement('type')
 if(object.name == "Camera"){
-    function handleCameraSelection() {
-        console.log(object);
-        
+    function handleCameraSelection() {        
         let typeSelect = createSettingSelect()
         Object.keys(cameras).forEach((name)=>{
             let option = document.createElement('option')
@@ -59,9 +58,19 @@ if(object.name == "Camera"){
             Row.append(tkeyElement,numberinpu)
             panel.appendChild(Row)
         })
+        let main = mainScene.getObjectByProperty('type',"mainCamera")
+        let ortho = mainScene.getObjectByProperty('type',"OrthographicCamera")
+                
         typeSelect.addEventListener('change',(e)=>{
-            setCamera(e.target.value)
-            createObjectPanel(object,panelContainer,SelectionBox,TC,mainCamera)
+            
+            if(e.target.value === "mainCamera"){
+                console.log(e.target.value );
+                setChosenCamera(mainScene)
+                createObjectPanel(main,panelContainer,SelectionBox,TC,mainCamera,mainScene,orthoThree)
+            }else{
+                setChosenCamera(orthoThree)
+                createObjectPanel(ortho,panelContainer,SelectionBox,TC,mainCamera,mainScene,orthoThree)
+            }
         })
         typeRow.append(tkeyElement,typeSelect)
 }
