@@ -3466,6 +3466,7 @@ ${geoVarName}.setIndex(${bufferName})\n`
         }else{
           Params=geoParams
         }
+    
         
         geoVarName = generateName((child.geometry?.userData?.name ? child.geometry.userData.name : child.geometry.name ? child.geometry.name : child.geometry.type).replaceAll('.','_'))
         codeSection += `let ${geoVarName} = new THREE.${child.geometry.type}(${Params ? Params.map(serializeValue).join(', ') : ''})\n`

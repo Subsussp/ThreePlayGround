@@ -33,7 +33,7 @@ path.lineTo(-0.5, -0.5);
 path.lineTo(0.5, -0.5);
             
             return path;
-        })()], {})
+        })()], {bevelEnabled: false,depth:1 })
 let MeshBasicMaterial2 = new THREE.MeshBasicMaterial({
 })
 let Extrude = new THREE.Mesh(ExtrudeGeometry1,MeshBasicMaterial2)
