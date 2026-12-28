@@ -1,4 +1,0 @@
-search the layer list (almost done)
-
-material reset properties button
-

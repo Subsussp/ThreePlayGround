@@ -2682,7 +2682,6 @@ void main() {
       label.innerHTML ='Object'
       meshComponentContainer.appendChild(label)
       label.addEventListener("click",selectLabel)
-      console.log(chosenLayer);
       
       createObjectPanel(chosenLayer,panelContainer,selectionBox,TC,mainCamera,MainRealscene,orthoCamera,layerControl)
       if(chosenLayer?.geometry) {
