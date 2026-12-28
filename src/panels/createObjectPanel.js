@@ -13,7 +13,7 @@ import createNumberInput from "../customHtmlElements/createNumberInput.js"
 import { chosenCamera, setChosenCamera } from "../vars/chosenCamera.js";
 import numberInputValueControl from "../extraFunctions/numberInputValueControl.js"
 import changeObjectValue from "../extraFunctions/changeObjectValue.js"
-export default function createObjectPanel(object,panelContainer,SelectionBox,TC,mainCamera,mainScene,orthoThree,layerContainer,show){
+export default function createObjectPanel(object,panelContainer,SelectionBox,TC,mainCamera,mainScene,orthoThree,layerContainer,show,chosenLayer){
     let panel = document.createElement('div')
     panel.id = 'objectPanel'  
     panel.style.display = show ? "block" : 'none'
@@ -92,11 +92,11 @@ export default function createObjectPanel(object,panelContainer,SelectionBox,TC,
                 if(e.target.value === "PerspectiveCamera"){
                     elementLayer.dataset.uuid = mainCamera.uuid
                     setChosenCamera(mainCamera)
-                    createObjectPanel(main,panelContainer,SelectionBox,TC,mainCamera,mainScene,orthoThree,layerContainer,true)
+                    createObjectPanel(main,panelContainer,SelectionBox,TC,mainCamera,mainScene,orthoThree,layerContainer,true,chosenLayer)
                 }else{
                     elementLayer.dataset.uuid = orthoThree.uuid
                     setChosenCamera(orthoThree)
-                    createObjectPanel(ortho,panelContainer,SelectionBox,TC,mainCamera,mainScene,orthoThree,layerContainer,true)
+                    createObjectPanel(ortho,panelContainer,SelectionBox,TC,mainCamera,mainScene,orthoThree,layerContainer,true,chosenLayer)
                 }
             })
             typeRow.append(tkeyElement,typeSelect)

@@ -73,6 +73,9 @@ import { chosenCamera ,setChosenCamera} from "./vars/chosenCamera.js";
 import {timeOutHandle,setTimeOutHandle, timeoutShader, setTimeoutShader} from "./vars/timeOutHandle.js"
 import createCustomText from "./customHtmlElements/createCustomText.js"
 import numberInputValueControl from "./extraFunctions/numberInputValueControl.js";
+import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+
 export function makeWindow(element, preview) {
     interact(element)
         .draggable({
@@ -412,6 +415,8 @@ async function createEditor(mainscene,initialization,rawObject){
   const Photo = document.getElementById('photoInput'); 
   const glb = await loader.loadAsync('https://cdn.jsdelivr.net/gh/Subsussp/THE@gh-pages/3D/Statue.glb' )
   let statue = glb.scene
+  const fontloader = new FontLoader();
+  const font = await fontloader.loadAsync( 'public/fonts/Helvetica_Regular.typeface.json' );
 
   let gmaterial = new THREE.MeshStandardMaterial({color: 0xffffff, 
     roughness: 0.2, 
@@ -2257,6 +2262,15 @@ void main() {
         new THREE.SphereGeometry(50),
         new THREE.MeshPhysicalMaterial({roughness:0.05,ior:1.5,thickness:0.5,transmission:1})
       )
+  },text:{
+    mesh:
+    new THREE.Mesh( new TextGeometry( 'Hello world!', {
+      font: font,
+      size: 2,
+      depth: 5,
+      curveSegments: 12
+    } )
+      , new THREE.MeshNormalMaterial())
   }
   }
 
@@ -2924,7 +2938,7 @@ void main() {
       meshComponentContainer.appendChild(label)
       label.addEventListener("click",selectLabel)
       
-      createObjectPanel(chosenLayer,panelContainer,selectionBox,TC,mainCamera,MainRealscene,orthoCamera,layerControl)
+      createObjectPanel(chosenLayer,panelContainer,selectionBox,TC,mainCamera,MainRealscene,orthoCamera,layerControl,chosenLayer)
       if(chosenLayer?.geometry) {
         let label = document.createElement('div')
         label.classList.add('vertwr')
