@@ -451,7 +451,10 @@ async function createEditor(mainscene,initialization,rawObject){
   let MainRealscene;
   let mainCamera;
   let orthoCamera;
-  let mainCameraParam = [ 75, window.innerWidth / window.innerHeight, 0.1, 10000 ];
+  let mainCameraParam = {
+    "PerspectiveCamera":[ 75, window.innerWidth / window.innerHeight, 0.1, 10000 ],
+    "OrthographicCamera":["window.innerWidth / - 2, window.innerWidth  / 2, window.innerHeight  / 2, window.innerHeight  / - 2", 1,1000]
+  };
   let animationId;
   let controls;
   let TC;
@@ -484,7 +487,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 
 `;        
     codeSection = `\nlet scene = new THREE.Scene()
-let camera = new THREE.${mainCamera.type}(${[...mainCameraParam.map((c,index)=>index === 1 ? 'window.innerWidth / window.innerHeight': c)]})
+let camera = new THREE.${chosenCamera.type}(${[...mainCameraParam[chosenCamera.type].map((c,index)=>index === 1 ? 'window.innerWidth / window.innerHeight': c)]})
 let renderer = new THREE.${mainRenderer?.isWebGLRenderer ? 'WebGLRenderer' : mainRenderer?.isWebGPURenderer ? 'WebGPURenderer' : 'EDIT_THIS_AND_USE_ANY_RENDERER'  }()
 renderer.setSize(window.innerWidth,window.innerHeight)
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -1496,6 +1499,205 @@ composer.addPass( outputPass );
 
 
   };
+
+
+function serializeValue(value) {
+    if (value === null) return 'null';
+    if (value === undefined) return 'undefined';
+
+    if (typeof value === 'number') {
+        if (Number.isNaN(value)) return 'NaN';
+        if (value === Infinity) return 'Infinity';
+        if (value === -Infinity) return '-Infinity';
+        return Object.is(value, -0) ? '-0' : String(value);
+    }
+
+    if (typeof value !== 'object') {
+        return JSON.stringify(value);
+    }
+
+    if (Array.isArray(value)) {
+        return `[${value.map(serializeValue).join(', ')}]`;
+    }
+
+    // Three.js vectors
+    if (value.isVector2 || (
+        'x' in value && 'y' in value &&
+        Object.keys(value).length === 2
+    )) {
+        return `new THREE.Vector2(${value.x}, ${value.y})`;
+    }
+
+    if (value.isVector3) {
+        return `new THREE.Vector3(${value.x}, ${value.y}, ${value.z})`;
+    }
+
+    if (value.isVector4) {
+        return `new THREE.Vector4(${value.x}, ${value.y}, ${value.z}, ${value.w})`;
+    }
+
+    if (value.isColor) {
+        return `new THREE.Color(${value.getHex()})`;
+    }
+
+    if (value.isEuler) {
+        return `new THREE.Euler(${value.x}, ${value.y}, ${value.z}, ${JSON.stringify(value.order)})`;
+    }
+
+    if (value.isQuaternion) {
+        return `new THREE.Quaternion(${value.x}, ${value.y}, ${value.z}, ${value.w})`;
+    }
+
+    if (value.isMatrix4) {
+        return `new THREE.Matrix4().fromArray(${serializeValue(value.elements)})`;
+    }
+
+    if (value.isMatrix3) {
+        return `new THREE.Matrix3().fromArray(${serializeValue(value.elements)})`;
+    }
+
+    // Shapes and paths
+    if (value.isShape || value.isPath) {
+        const className = value.isShape ? 'Shape' : 'Path';
+        const commands = [];
+
+        for (const curve of value.curves || []) {
+            if (curve.isLineCurve) {
+                commands.push(`lineTo(${serializeValue(curve.v2)})`);
+            } else if (curve.isQuadraticBezierCurve) {
+                commands.push(`quadraticCurveTo(${curve.v1.x}, ${curve.v1.y}, ${curve.v2.x}, ${curve.v2.y})`);
+            } else if (curve.isCubicBezierCurve) {
+                commands.push(`bezierCurveTo(${curve.v1.x}, ${curve.v1.y}, ${curve.v2.x}, ${curve.v2.y}, ${curve.v3.x}, ${curve.v3.y})`);
+            } else if (curve.isEllipseCurve) {
+                commands.push(`absellipse(${curve.aX}, ${curve.aY}, ${curve.xRadius}, ${curve.yRadius}, ${curve.aStartAngle}, ${curve.aEndAngle}, ${curve.aClockwise}, ${curve.aRotation})`);
+            }
+        }
+
+        const start = value.currentPoint || value.curves[0]?.v1 || { x: 0, y: 0 };
+
+        return `(() => {
+            const path = new THREE.${className}(${start.x}, ${start.y});
+            ${commands.map(c => `path.${c};`).join('\n')}
+            ${value.isShape ? (value.holes || []).map(h => `path.holes.push(${serializeValue(h)});`).join('\n') : ''}
+            return path;
+        })()`;
+    }
+
+    // Curves
+    if (value.isLineCurve3) {
+        return `new THREE.LineCurve3(${serializeValue(value.v1)}, ${serializeValue(value.v2)})`;
+    }
+
+    if (value.isLineCurve) {
+        return `new THREE.LineCurve(${serializeValue(value.v1)}, ${serializeValue(value.v2)})`;
+    }
+
+    if (value.isQuadraticBezierCurve3) {
+        return `new THREE.QuadraticBezierCurve3(${serializeValue(value.v0)}, ${serializeValue(value.v1)}, ${serializeValue(value.v2)})`;
+    }
+
+    if (value.isQuadraticBezierCurve) {
+        return `new THREE.QuadraticBezierCurve(${serializeValue(value.v0)}, ${serializeValue(value.v1)}, ${serializeValue(value.v2)})`;
+    }
+
+    if (value.isCubicBezierCurve3) {
+        return `new THREE.CubicBezierCurve3(${serializeValue(value.v0)}, ${serializeValue(value.v1)}, ${serializeValue(value.v2)}, ${serializeValue(value.v3)})`;
+    }
+
+    if (value.isCubicBezierCurve) {
+        return `new THREE.CubicBezierCurve(${serializeValue(value.v0)}, ${serializeValue(value.v1)}, ${serializeValue(value.v2)}, ${serializeValue(value.v3)})`;
+    }
+
+    if (value.isCatmullRomCurve3) {
+        return `new THREE.CatmullRomCurve3(${serializeValue(value.points)}, ${value.closed}, ${JSON.stringify(value.curveType)}, ${value.tension})`;
+    }
+
+    // Plain objects and nested parameters
+    const entries = Object.entries(value);
+
+    return `{${entries.map(([key, val]) =>
+        `${JSON.stringify(key)}: ${serializeValue(val)}`
+    ).join(', ')}}`;
+}
+
+
+const geometrySerializers = {
+    BoxGeometry: p => [
+        p.width, p.height, p.depth,
+        p.widthSegments, p.heightSegments, p.depthSegments
+    ],
+
+    CapsuleGeometry: p => [
+        p.radius, p.length, p.capSegments, p.radialSegments
+    ],
+
+    CircleGeometry: p => [
+        p.radius, p.segments, p.thetaStart, p.thetaLength
+    ],
+
+    ConeGeometry: p => [
+        p.radius, p.height, p.radialSegments,
+        p.heightSegments, p.openEnded, p.thetaStart, p.thetaLength
+    ],
+
+    CylinderGeometry: p => [
+        p.radiusTop, p.radiusBottom, p.height,
+        p.radialSegments, p.heightSegments,
+        p.openEnded, p.thetaStart, p.thetaLength
+    ],
+
+    DodecahedronGeometry: p => [p.radius, p.detail],
+    IcosahedronGeometry: p => [p.radius, p.detail],
+    OctahedronGeometry: p => [p.radius, p.detail],
+    TetrahedronGeometry: p => [p.radius, p.detail],
+
+    PlaneGeometry: p => [
+        p.width, p.height, p.widthSegments, p.heightSegments
+    ],
+
+    RingGeometry: p => [
+        p.innerRadius, p.outerRadius,
+        p.thetaSegments, p.phiSegments,
+        p.thetaStart, p.thetaLength
+    ],
+
+    SphereGeometry: p => [
+        p.radius, p.widthSegments, p.heightSegments,
+        p.phiStart, p.phiLength, p.thetaStart, p.thetaLength
+    ],
+
+    TorusGeometry: p => [
+        p.radius, p.tube, p.radialSegments,
+        p.tubularSegments, p.arc
+    ],
+
+    TorusKnotGeometry: p => [
+        p.radius, p.tube, p.tubularSegments,
+        p.radialSegments, p.p, p.q
+    ],
+
+    LatheGeometry: p => [
+        p.points, p.segments, p.phiStart, p.phiLength
+    ],
+
+    PolyhedronGeometry: p => [
+        p.vertices, p.indices, p.radius, p.detail
+    ],
+
+    ShapeGeometry: p => [
+        p.shapes, p.curveSegments
+    ],
+
+    ExtrudeGeometry: p => [
+        p.shapes, p.options
+    ],
+
+    TubeGeometry: p => [
+        p.path, p.tubularSegments, p.radius,
+        p.radialSegments, p.closed
+    ]
+};
+
     let mat2 = new THREE.ShaderMaterial({
       uniforms: {uTime: {value: 0.0}},
       side:THREE.DoubleSide,
@@ -3134,7 +3336,7 @@ void main() {
       
         }
 
-        // console.log(child);
+        console.log(child)  ;
 
         if(child?.isLight){
           handleLightExport(child)
@@ -3196,7 +3398,6 @@ sceneAddSection += `scene.add(${fileNameWithoutExtention}.scene)\n`
     
     if(child?.geometry){
       geoVarName = generateName((child.geometry?.userData?.name ? child.geometry.userData.name : child.geometry.name ? child.geometry.name : child.geometry.type).replaceAll('.','_'))
-// console.log(child.geometry);
 
       if(child.geometry.type == 'BufferGeometry'){
         codeSection += `let ${geoVarName} = new THREE.BufferGeometry()\n`
@@ -3219,9 +3420,17 @@ let ${bufferName} =  new THREE.BufferAttribute( ${indexName}, ${child.geometry?.
 ${geoVarName}.setIndex(${bufferName})\n`            
         }
       }else{
+        let Params =child.geometry.parameters
         let geoParams = Object.values(child.geometry.parameters)
+        let serializer = geometrySerializers[child.geometry.type]
+        if(serializer){
+          Params = serializer(Params)
+        }else{
+          Params=geoParams
+        }
+        
         geoVarName = generateName((child.geometry?.userData?.name ? child.geometry.userData.name : child.geometry.name ? child.geometry.name : child.geometry.type).replaceAll('.','_'))
-        codeSection += `let ${geoVarName} = new THREE.${child.geometry.type}(${geoParams ? geoParams.join(',') : ''})\n`
+        codeSection += `let ${geoVarName} = new THREE.${child.geometry.type}(${Params ? Params.map(serializeValue).join(', ') : ''})\n`
       }
     }
     if(child?.material){
@@ -3522,7 +3731,7 @@ animate()`
     appElement.appendChild(mainRenderer.domElement)
 
 
-    mainCamera = new THREE.PerspectiveCamera(...mainCameraParam);
+    mainCamera = new THREE.PerspectiveCamera(...mainCameraParam["PerspectiveCamera"]);
     orthoCamera = new THREE.OrthographicCamera( window.innerWidth / - 2, window.innerWidth  / 2, window.innerHeight  / 2, window.innerHeight  / - 2, 1, 1000);
     setChosenCamera(mainCamera)
     if(rawObject){    
