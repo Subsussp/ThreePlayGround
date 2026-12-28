@@ -1501,6 +1501,7 @@ composer.addPass( outputPass );
   };
 
 
+
 function serializeValue(value) {
     if (value === null) return 'null';
     if (value === undefined) return 'undefined';
@@ -1520,8 +1521,15 @@ function serializeValue(value) {
         return `[${value.map(serializeValue).join(', ')}]`;
     }
 
-    // Three.js vectors
+    // Typed arrays
+    if (ArrayBuffer.isView(value)) {
+        return `new ${value.constructor.name}(${serializeValue(Array.from(value))})`;
+    }
+
+    // Vectors
     if (value.isVector2 || (
+        !value.isVector3 &&
+        !value.isVector4 &&
         'x' in value && 'y' in value &&
         Object.keys(value).length === 2
     )) {
@@ -1556,29 +1564,49 @@ function serializeValue(value) {
         return `new THREE.Matrix3().fromArray(${serializeValue(value.elements)})`;
     }
 
-    // Shapes and paths
-    if (value.isShape || value.isPath) {
-        const className = value.isShape ? 'Shape' : 'Path';
-        const commands = [];
+    // Shapes and Paths
+    if (value.isShape || value.type === 'Shape' ||
+        value.isPath || value.type === 'Path') {
 
-        for (const curve of value.curves || []) {
-            if (curve.isLineCurve) {
-                commands.push(`lineTo(${serializeValue(curve.v2)})`);
-            } else if (curve.isQuadraticBezierCurve) {
-                commands.push(`quadraticCurveTo(${curve.v1.x}, ${curve.v1.y}, ${curve.v2.x}, ${curve.v2.y})`);
-            } else if (curve.isCubicBezierCurve) {
-                commands.push(`bezierCurveTo(${curve.v1.x}, ${curve.v1.y}, ${curve.v2.x}, ${curve.v2.y}, ${curve.v3.x}, ${curve.v3.y})`);
-            } else if (curve.isEllipseCurve) {
-                commands.push(`absellipse(${curve.aX}, ${curve.aY}, ${curve.xRadius}, ${curve.yRadius}, ${curve.aStartAngle}, ${curve.aEndAngle}, ${curve.aClockwise}, ${curve.aRotation})`);
+        const isShape = value.isShape || value.type === 'Shape';
+        const curves = value.curves || [];
+
+        const start = curves[0]?.v1 ||
+            curves[0]?.getPoint(0) ||
+            value.currentPoint ||
+            { x: 0, y: 0 };
+
+        const commands = curves.map(curve => {
+            if (curve.isLineCurve || curve.type === 'LineCurve') {
+                return `path.lineTo(${curve.v2.x}, ${curve.v2.y})`;
             }
-        }
 
-        const start = value.currentPoint || value.curves[0]?.v1 || { x: 0, y: 0 };
+            if (curve.isQuadraticBezierCurve || curve.type === 'QuadraticBezierCurve') {
+                return `path.quadraticCurveTo(${curve.v1.x}, ${curve.v1.y}, ${curve.v2.x}, ${curve.v2.y})`;
+            }
+
+            if (curve.isCubicBezierCurve || curve.type === 'CubicBezierCurve') {
+                return `path.bezierCurveTo(${curve.v1.x}, ${curve.v1.y}, ${curve.v2.x}, ${curve.v2.y}, ${curve.v3.x}, ${curve.v3.y})`;
+            }
+
+            if (curve.isEllipseCurve || curve.type === 'EllipseCurve') {
+                return `path.absellipse(${curve.aX}, ${curve.aY}, ${curve.xRadius}, ${curve.yRadius}, ${curve.aStartAngle}, ${curve.aEndAngle}, ${curve.aClockwise}, ${curve.aRotation})`;
+            }
+
+            if (curve.isSplineCurve || curve.type === 'SplineCurve') {
+                return `path.splineThru(${serializeValue(curve.points)})`;
+            }
+
+            throw new Error(`Unsupported curve: ${curve.type || curve.constructor.name}`);
+        });
 
         return `(() => {
-            const path = new THREE.${className}(${start.x}, ${start.y});
-            ${commands.map(c => `path.${c};`).join('\n')}
-            ${value.isShape ? (value.holes || []).map(h => `path.holes.push(${serializeValue(h)});`).join('\n') : ''}
+            const path = new THREE.${isShape ? 'Shape' : 'Path'}();
+            path.moveTo(${start.x}, ${start.y});
+            ${commands.join(';\n')};
+            ${isShape ? (value.holes || []).map(hole =>
+                `path.holes.push(${serializeValue(hole)});`
+            ).join('\n') : ''}
             return path;
         })()`;
     }
@@ -1612,13 +1640,23 @@ function serializeValue(value) {
         return `new THREE.CatmullRomCurve3(${serializeValue(value.points)}, ${value.closed}, ${JSON.stringify(value.curveType)}, ${value.tension})`;
     }
 
-    // Plain objects and nested parameters
-    const entries = Object.entries(value);
+    if (value.isSplineCurve) {
+        return `new THREE.SplineCurve(${serializeValue(value.points)})`;
+    }
 
-    return `{${entries.map(([key, val]) =>
-        `${JSON.stringify(key)}: ${serializeValue(val)}`
-    ).join(', ')}}`;
+    if (value.isEllipseCurve) {
+        return `new THREE.EllipseCurve(${value.aX}, ${value.aY}, ${value.xRadius}, ${value.yRadius}, ${value.aStartAngle}, ${value.aEndAngle}, ${value.aClockwise}, ${value.aRotation})`;
+    }
+
+    // Generic objects
+    return `{${Object.entries(value)
+        .filter(([, val]) => val !== undefined && typeof val !== 'function')
+        .map(([key, val]) =>
+            `${JSON.stringify(key)}: ${serializeValue(val)}`
+        ).join(', ')}}`;
 }
+
+
 
 
 const geometrySerializers = {

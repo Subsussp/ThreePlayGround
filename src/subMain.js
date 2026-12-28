@@ -25,7 +25,15 @@ let MeshBasicMaterial1 = new THREE.MeshBasicMaterial({
 })
 let Lathe = new THREE.Mesh(LatheGeometry1,MeshBasicMaterial1)
 
-let ExtrudeGeometry1 = new THREE.ExtrudeGeometry([{"type": "Shape", "arcLengthDivisions": 200, "needsUpdate": false, "cacheArcLengths": null, "curves": [new THREE.LineCurve(new THREE.Vector2(0.5, 0.5), new THREE.Vector2(-0.5, 0.5)), new THREE.LineCurve(new THREE.Vector2(-0.5, 0.5), new THREE.Vector2(-0.5, -0.5)), new THREE.LineCurve(new THREE.Vector2(-0.5, -0.5), new THREE.Vector2(0.5, -0.5))], "autoClose": false, "currentPoint": new THREE.Vector2(0.5, -0.5), "uuid": "beeec0e7-f44a-4440-bbcc-187cc8de7fd3", "holes": []}], {})
+let ExtrudeGeometry1 = new THREE.ExtrudeGeometry([(() => {
+            const path = new THREE.Shape();
+            path.moveTo(0.5, 0.5);
+            path.lineTo(-0.5, 0.5);
+path.lineTo(-0.5, -0.5);
+path.lineTo(0.5, -0.5);
+            
+            return path;
+        })()], {})
 let MeshBasicMaterial2 = new THREE.MeshBasicMaterial({
 })
 let Extrude = new THREE.Mesh(ExtrudeGeometry1,MeshBasicMaterial2)
