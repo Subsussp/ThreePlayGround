@@ -12,7 +12,7 @@ import { cameras } from "../vars/cameras.js"
 import createNumberInput from "../customHtmlElements/createNumberInput.js"
 import { chosenCamera, setChosenCamera } from "../vars/chosenCamera.js";
 
-export default function createObjectPanel(object,panelContainer,SelectionBox,TC,mainCamera,mainScene,orthoThree){
+export default function createObjectPanel(object,panelContainer,SelectionBox,TC,mainCamera,mainScene,orthoThree,layerContainer){
 let panel = document.createElement('div')
 panel.id = 'objectPanel'  
 
@@ -38,11 +38,12 @@ layerContainer.querySelector(`[data-uuid="${chosenLayer.uuid}"] #LayerName`).inn
 row.append(keyElement,TextInput)
 panel.appendChild(row)
 // type 
-
 if(object?.type){
 let typeRow = createRow('type')
 let tkeyElement = createKeyElement('type')
-if(object.name == "Camera"){
+
+if(object.userData.name == "Camera"){
+    console.log(object.userData.name);
     function handleCameraSelection() {        
         let typeSelect = createSettingSelect()
         Object.keys(cameras).forEach((name)=>{
@@ -58,18 +59,20 @@ if(object.name == "Camera"){
             Row.append(tkeyElement,numberinpu)
             panel.appendChild(Row)
         })
-        let main = mainScene.getObjectByProperty('type',"mainCamera")
+        let main = mainScene.getObjectByProperty('type',"PerspectiveCamera")
         let ortho = mainScene.getObjectByProperty('type',"OrthographicCamera")
                 
+        let elementLayer = layerContainer.querySelector(`[data-uuid="${object.uuid}"]`)
         typeSelect.addEventListener('change',(e)=>{
-            
-            if(e.target.value === "mainCamera"){
-                console.log(e.target.value );
-                setChosenCamera(mainScene)
-                createObjectPanel(main,panelContainer,SelectionBox,TC,mainCamera,mainScene,orthoThree)
+            if(e.target.value === "PerspectiveCamera"){
+                elementLayer.dataset.uuid = mainCamera.uuid
+                setChosenCamera(mainCamera)
+                createObjectPanel(main,panelContainer,SelectionBox,TC,mainCamera,mainScene,orthoThree,layerContainer)
             }else{
+                elementLayer.dataset.uuid = orthoThree.uuid
+                
                 setChosenCamera(orthoThree)
-                createObjectPanel(ortho,panelContainer,SelectionBox,TC,mainCamera,mainScene,orthoThree)
+                createObjectPanel(ortho,panelContainer,SelectionBox,TC,mainCamera,mainScene,orthoThree,layerContainer)
             }
         })
         typeRow.append(tkeyElement,typeSelect)

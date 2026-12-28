@@ -2681,8 +2681,7 @@ void main() {
       label.innerHTML ='Object'
       meshComponentContainer.appendChild(label)
       label.addEventListener("click",selectLabel)
-      // console.log(chosenLayer)
-      createObjectPanel(chosenLayer,panelContainer,selectionBox,TC,mainCamera,MainRealscene,orthoCamera)
+      createObjectPanel(chosenLayer,panelContainer,selectionBox,TC,mainCamera,MainRealscene,orthoCamera,layerControl)
       if(chosenLayer?.geometry) {
         let label = document.createElement('div')
         label.classList.add('vertwr')
@@ -3547,6 +3546,9 @@ animate()`
       mainCamera.position.set(3,5,20);
     }
     mainCamera.name = 'Camera'
+    orthoCamera.name = 'Camera'
+    mainCamera.userData.name = 'Camera'
+    orthoCamera.userData.name = 'Camera'
     controls = new OrbitControls( mainCamera, mainRenderer.domElement );
     controls.zoomSpeed = 2
 
