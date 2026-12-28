@@ -2,8 +2,10 @@ import createRow from "../customHtmlElements/createRow.js"
 import createKeyElement from "../customHtmlElements/createKeyElement.js"
 import createSettingSelect from "../createSettingSelect.js"
 import {materialProperties} from "../vars/materialProperties.js"
-import {materials} from "../vars/materials.js"
-import appendMaterialParameters from "../appendMaterialParameters.js"
+import {materials} from "../vars/materials.js";
+import appendMaterialParameters from "../appendMaterialParameters.js";
+import createCustomButtonElement from "../customHtmlElements/createCustomButtonElement.js"
+
 import * as THREE from "three"
 
 const arrayOfMaterialNames = Object.keys(materialProperties)
@@ -48,6 +50,7 @@ if(Array.isArray(object.material)){
 let row = createRow('materialType')
 let keyElement = createKeyElement('type')
 let typeSelect = createSettingSelect()
+let reset = createCustomButtonElement('reset')
 
 typeSelect.style.textTransform = 'none'
 arrayOfMaterialNames.forEach((materialName,i)=>{
@@ -85,5 +88,7 @@ typeSelect.addEventListener('change',(event)=>{
 row.append(keyElement,typeSelect)
 panel.append(row)
 appendMaterialParameters(material,panel,false)
+panel.append(reset)
+
 panelContainer.appendChild(panel)
 }

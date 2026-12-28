@@ -69,7 +69,7 @@ import addActiveClass from "./html_css_animation/addActiveClass.js"
 import removeAllActiveClass from "./html_css_animation/removeAllActiveClass.js"
 import {initialMouseXPosition,setInitialMouseXPosition} from "./vars/initialMouseXPosition.js"
 import {initialMouseYPosition,setInitialMouseYPosition} from "./vars/initialMouseYPosition.js"
-
+import { camera } from "./vars/cameraName.js";
 export function makeWindow(element, preview) {
     interact(element)
         .draggable({
@@ -337,16 +337,7 @@ codeEditor.setOnChange((code) => {
 const rayCast = new THREE.Raycaster()
 
 let layerObjects = [];
-let cameras = {
-  'PerspectiveCamera':{
-    params:["near","far","fov","zoom"]
-  },
-  'OrthographicCamera':{  
-    params:["bottom","top","left","right","far","fov","zoom"],
-    init:new THREE.OrthographicCamera( window.innerWidth / - 2, window.innerWidth  / 2, window.innerHeight  / 2, window.innerHeight  / - 2, 1, 1000 )
-  }
-};
-let camera = "PerspectiveCamera"
+
 let isDraggingTransformControls = true;
 let isUsingTransformControls = false;
 
@@ -2690,7 +2681,7 @@ void main() {
       meshComponentContainer.appendChild(label)
       label.addEventListener("click",selectLabel)
       // console.log(chosenLayer)
-      createObjectPanel(chosenLayer,panelContainer,selectionBox,TC)
+      createObjectPanel(chosenLayer,panelContainer,selectionBox,TC,mainCamera)
       if(chosenLayer?.geometry) {
         let label = document.createElement('div')
         label.classList.add('vertwr')

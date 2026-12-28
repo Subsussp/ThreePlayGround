@@ -6,10 +6,12 @@ import createInfoDisplaySpan from "../customHtmlElements/createInfoDisplaySpan.j
 import createRowWith3args from "../customHtmlElements/createRowWith3args.js"
 import {initialMouseXPosition,setInitialMouseXPosition} from "../vars/initialMouseXPosition.js"
 import {initialMouseYPosition,setInitialMouseYPosition} from "../vars/initialMouseYPosition.js"
-
+import createSettingSelect from "../createSettingSelect.js"
 import * as THREE from "three"
-
-export default function createObjectPanel(object,panelContainer,SelectionBox,TC){
+import { cameras } from "../vars/cameras.js"
+import createNumberInput from "../customHtmlElements/createNumberInput.js"
+import {camera,setCamera}from "../vars/cameraName.js"
+export default function createObjectPanel(object,panelContainer,SelectionBox,TC,mainCamera){
 let panel = document.createElement('div')
 panel.id = 'objectPanel'  
 
@@ -40,26 +42,30 @@ if(object?.type){
 let typeRow = createRow('type')
 let tkeyElement = createKeyElement('type')
 if(object.name == "Camera"){
-let typeSelect = createSettingSelect()
-Object.keys(cameras).forEach((name)=>{
-    let option = document.createElement('option')
-    option.innerText = name
-    typeSelect.appendChild(option)
-})
+    function handleCameraSelection() {
+        console.log(object);
+        
+        let typeSelect = createSettingSelect()
+        Object.keys(cameras).forEach((name)=>{
+            let option = document.createElement('option')
+            option.innerText = name
+            typeSelect.appendChild(option)
+        })
 
-cameras[object.type].params.forEach((param)=>{
-    let Row = createRow("camera"+param)
-    let tkeyElement = createKeyElement(param)
-    let numberinpu = createNumberInput(mainCamera[param])
-
-    Row.append(tkeyElement,numberinpu)
-    panel.appendChild(Row)
-
-})
-typeSelect.addEventListener('change',(e)=>{
-    camera = e.target.value 
-})
-typeRow.append(tkeyElement,typeSelect)
+        cameras[object.type].params.forEach((param)=>{
+            let Row = createRow("camera"+param)
+            let tkeyElement = createKeyElement(param)
+            let numberinpu = createNumberInput(mainCamera[param])
+            Row.append(tkeyElement,numberinpu)
+            panel.appendChild(Row)
+        })
+        typeSelect.addEventListener('change',(e)=>{
+            setCamera(e.target.value)
+            createObjectPanel(object,panelContainer,SelectionBox,TC,mainCamera)
+        })
+        typeRow.append(tkeyElement,typeSelect)
+}
+    handleCameraSelection()
 }else{
 let tTextInput = createTextInput()
 tTextInput.value = object.type
