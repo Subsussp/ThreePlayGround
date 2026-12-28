@@ -3,9 +3,9 @@ import createKeyElement from "./createKeyElement.js";
 import createNumberInput from "./createNumberInput.js";
 import {initialMouseXPosition,setInitialMouseXPosition} from "../vars/initialMouseXPosition.js"
 import {initialMouseYPosition,setInitialMouseYPosition} from "../vars/initialMouseYPosition.js"
-import numberInputValueControl from "../numberInputValueControl.js"
-import changeObjectTransformValueBasedOnMouseDrag from "../changeObjectTransformValueBasedOnMouseDrag.js"
-import changeObjectValue from "../changeObjectValue.js"
+import numberInputValueControl from "../extraFunctions/numberInputValueControl.js"
+import changeObjectTransformValueBasedOnMouseDrag from "../extraFunctions/changeObjectTransformValueBasedOnMouseDrag.js"
+import changeObjectValue from "../extraFunctions/changeObjectValue.js"
 export default function createRowWith3args(object,ObjectArgsValue,parent,key,offset,selectionBox,TC){
     let row = createRow(key)
     let keyElement = createKeyElement(key)

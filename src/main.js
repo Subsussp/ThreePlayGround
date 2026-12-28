@@ -59,7 +59,7 @@ import createRow from "./customHtmlElements/createRow.js"
 import createKeyElement from "./customHtmlElements/createKeyElement.js"
 import createNumberInput from "./customHtmlElements/createNumberInput.js"
 import createRowWith3args from "./customHtmlElements/createRowWith3args.js"
-import createSettingSelect from "./createSettingSelect.js"
+import createSettingSelect from "./extraFunctions/createSettingSelect.js"
 import createMaterialPanel from "./panels/createMaterialPanel.js"
 import {materialDefaultProperties} from "./vars/materialDefaultProperties.js"
 import createColorInput from "./customHtmlElements/createColorInput.js"
@@ -72,6 +72,7 @@ import {initialMouseYPosition,setInitialMouseYPosition} from "./vars/initialMous
 import { chosenCamera ,setChosenCamera} from "./vars/chosenCamera.js";
 import {timeOutHandle,setTimeOutHandle, timeoutShader, setTimeoutShader} from "./vars/timeOutHandle.js"
 import createCustomText from "./customHtmlElements/createCustomText.js"
+import numberInputValueControl from "./extraFunctions/numberInputValueControl.js";
 export function makeWindow(element, preview) {
     interact(element)
         .draggable({

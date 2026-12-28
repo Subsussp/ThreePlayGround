@@ -4,7 +4,7 @@ import createCustomButtonElement from "../customHtmlElements/createCustomButtonE
 import createTextInput from "../customHtmlElements/createTextInput.js"
 import createInfoDisplaySpan from "../customHtmlElements/createInfoDisplaySpan.js"
 import createNumberInput from "../customHtmlElements/createNumberInput.js"
-import numberInputValueControl from "../numberInputValueControl.js"
+import numberInputValueControl from "../extraFunctions/numberInputValueControl.js"
 import {initialMouseXPosition,setInitialMouseXPosition} from "../vars/initialMouseXPosition.js"
 import {initialMouseYPosition,setInitialMouseYPosition} from "../vars/initialMouseYPosition.js"
 

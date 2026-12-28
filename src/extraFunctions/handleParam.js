@@ -1,3 +1,5 @@
+import numberInputValueControl from "./numberInputValueControl"
+
 export default function handleParam(effect,param,panel,uniform){
     
     let value = (uniform ? effect.uniforms[param].value :effect[param]) 

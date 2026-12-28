@@ -6,13 +6,13 @@ import createInfoDisplaySpan from "../customHtmlElements/createInfoDisplaySpan.j
 import createRowWith3args from "../customHtmlElements/createRowWith3args.js"
 import {initialMouseXPosition,setInitialMouseXPosition} from "../vars/initialMouseXPosition.js"
 import {initialMouseYPosition,setInitialMouseYPosition} from "../vars/initialMouseYPosition.js"
-import createSettingSelect from "../createSettingSelect.js"
+import createSettingSelect from "../extraFunctions/createSettingSelect.js"
 import * as THREE from "three"
 import { cameras } from "../vars/cameras.js"
 import createNumberInput from "../customHtmlElements/createNumberInput.js"
 import { chosenCamera, setChosenCamera } from "../vars/chosenCamera.js";
-import numberInputValueControl from "../numberInputValueControl.js"
-import changeObjectValue from "../changeObjectValue.js"
+import numberInputValueControl from "../extraFunctions/numberInputValueControl.js"
+import changeObjectValue from "../extraFunctions/changeObjectValue.js"
 export default function createObjectPanel(object,panelContainer,SelectionBox,TC,mainCamera,mainScene,orthoThree,layerContainer,show){
     let panel = document.createElement('div')
     panel.id = 'objectPanel'  

@@ -1,14 +1,14 @@
-import createRow from "./customHtmlElements/createRow.js"
-import createKeyElement from "./customHtmlElements/createKeyElement.js"
-import createNumberInput from "./customHtmlElements/createNumberInput.js"
-import createCheckBoxInput from "./customHtmlElements/createCheckBoxInput.js"
+import createRow from "../customHtmlElements/createRow.js"
+import createKeyElement from "../customHtmlElements/createKeyElement.js"
+import createNumberInput from "../customHtmlElements/createNumberInput.js"
+import createCheckBoxInput from "../customHtmlElements/createCheckBoxInput.js"
 import createSettingSelect from "./createSettingSelect.js"
-import {materialProperties} from "./vars/materialProperties.js"
-import createColorInput from "./customHtmlElements/createColorInput.js"
-import {initialMouseXPosition,setInitialMouseXPosition} from "./vars/initialMouseXPosition.js"
-import {initialMouseYPosition,setInitialMouseYPosition} from "./vars/initialMouseYPosition.js"
+import {materialProperties} from "../vars/materialProperties.js"
+import createColorInput from "../customHtmlElements/createColorInput.js"
+import {initialMouseXPosition,setInitialMouseXPosition} from "../vars/initialMouseXPosition.js"
+import {initialMouseYPosition,setInitialMouseYPosition} from "../vars/initialMouseYPosition.js"
 import numberInputValueControl from "./numberInputValueControl.js"
-import { setTimeOutHandle, timeOutHandle ,timeoutShader,setTimeoutShader} from "./vars/timeOutHandle.js"
+import { setTimeOutHandle, timeOutHandle ,timeoutShader,setTimeoutShader} from "../vars/timeOutHandle.js"
 
 export default function appendMaterialParameters(material,container,initialize){
     Object.entries(materialProperties[material.type]).forEach(property => {
