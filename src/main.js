@@ -3817,17 +3817,27 @@ animate()`
         TC.setMode('scale')
       }
       if(e.code =="ArrowUp"){
+        e.preventDefault()
         if(chosenLayer && (document.querySelector('#shader-editor').style.display == "none" || document.querySelector('#shader-editor').style.display == "" )){
 
           let element =  layerControl.querySelector(`[data-uuid="${chosenLayer.uuid}"]`)
-          let previousUuid ;      
+          let previousElement ;    
+          let previousUuid ;    
+
           if(element?.parentElement?.previousElementSibling?.classList.contains('layer') && !element.previousElementSibling ){
             previousUuid = element.parentElement.previousElementSibling?.dataset?.uuid    
+            previousElement = element.parentElement.previousElementSibling  
           }else{
             previousUuid = element.previousElementSibling?.dataset?.uuid    
+            previousElement = element.previousElementSibling  
           }     
+          previousElement?.scrollIntoView({
+              behavior:'smooth',
+              block:'nearest'
+          })   
           if(previousUuid){
-            let previousObject = MainRealscene.getObjectByProperty('uuid',previousUuid)          
+            let previousObject = MainRealscene.getObjectByProperty('uuid',previousUuid)   
+   
             chosenLayer = previousObject
             if(chosenLayer !== mainScene && chosenLayer !== mainCamera){
               handleTranformControlsAndBoxHelper(chosenLayer)
@@ -3842,17 +3852,25 @@ animate()`
         }
       }
       if(e.code =="ArrowDown"){
+        e.preventDefault()
         
         if(chosenLayer && (document.querySelector('#shader-editor').style.display == "none" || document.querySelector('#shader-editor').style.display == "" )){
           
           let element =  layerControl.querySelector(`[data-uuid="${chosenLayer.uuid}"]`)
+          let nextElement;      
           let nextUuid ;      
 
           if(element.nextElementSibling == layerContainer){
             nextUuid = element.nextElementSibling.firstElementChild?.dataset?.uuid    
+            nextElement = element.nextElementSibling.firstElementChild
           }else{
             nextUuid = element.nextElementSibling?.dataset?.uuid    
+            nextElement = element.nextElementSibling  
           }
+          nextElement?.scrollIntoView({
+              behavior:'smooth',
+              block:'nearest'
+          }) 
           if(nextUuid){
             let nextObject = MainRealscene.getObjectByProperty('uuid',nextUuid)          
             chosenLayer = nextObject
