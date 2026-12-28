@@ -189,10 +189,11 @@ path {
 }
 
 #layerSearch{
-    background-color: var(--accent);
+    background-color: #575a5e;
     font-family: Helvetica,sans-serif;
     color: white;
     box-shadow: none;
+    z-index: 999999;
     padding: 8px 14px;
     appearance: none;
 }

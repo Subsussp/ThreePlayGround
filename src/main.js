@@ -71,6 +71,7 @@ import {initialMouseXPosition,setInitialMouseXPosition} from "./vars/initialMous
 import {initialMouseYPosition,setInitialMouseYPosition} from "./vars/initialMouseYPosition.js"
 import { chosenCamera ,setChosenCamera} from "./vars/chosenCamera.js";
 import {timeOutHandle,setTimeOutHandle, timeoutShader, setTimeoutShader} from "./vars/timeOutHandle.js"
+import createCustomText from "./customHtmlElements/createCustomText.js"
 export function makeWindow(element, preview) {
     interact(element)
         .draggable({
@@ -168,6 +169,7 @@ const theme = EditorView.theme({
     outline: "none"
   }
 });
+let lastClick = performance.now();
 let customArrangement = []
 export class ShaderPreview {
   constructor(container,codeValue) {
@@ -4256,6 +4258,16 @@ animate()`
     })
     window.addEventListener('mouseup',(event)=>{
       out && (codecont.hidden = true)
+      let deltaTime = performance.now() - lastClick
+      if(deltaTime < 250 && layerSearch.value){
+        layerSearch.value = null
+        layerSearch.dispatchEvent(new Event('input',{bubbles:true}))
+        layerControl.querySelector(`[data-uuid="${chosenLayer.uuid}"]`).scrollIntoView({
+          behavior:'smooth',
+          block:'nearest'
+        })
+      }
+      lastClick = performance.now()
       if(!isInsideCanvas(event.clientX))return
       controls.enabled = true
       firstMouseDown = true
