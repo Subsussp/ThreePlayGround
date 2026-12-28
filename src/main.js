@@ -2681,6 +2681,8 @@ void main() {
       label.innerHTML ='Object'
       meshComponentContainer.appendChild(label)
       label.addEventListener("click",selectLabel)
+      console.log(chosenLayer);
+      
       createObjectPanel(chosenLayer,panelContainer,selectionBox,TC,mainCamera,MainRealscene,orthoCamera,layerControl)
       if(chosenLayer?.geometry) {
         let label = document.createElement('div')
@@ -3324,12 +3326,17 @@ animate()`
       ${object?.material !== undefined ? '<span class="type material"></span>' : ''}
   `
     layer.addEventListener('click',(e)=>{
+      console.log(object);
+      console.log(layer);
+      
       if(mainScene.uuid == object.uuid){
         chosenLayer = mainScene
       }
-      else if(mainCamera.uuid == object.uuid){
-        chosenLayer = mainCamera
-      }else{
+      else if(object.userData.name === "Camera"){
+        chosenLayer = MainRealscene.getObjectByProperty("uuid",layer.dataset.uuid)
+        object = chosenLayer
+      }
+      else{
         chosenLayer = mainScene.getObjectByProperty("uuid",object.uuid)
         handleTranformControlsAndBoxHelper(chosenLayer)        
       }

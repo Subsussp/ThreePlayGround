@@ -11,6 +11,8 @@ import * as THREE from "three"
 import { cameras } from "../vars/cameras.js"
 import createNumberInput from "../customHtmlElements/createNumberInput.js"
 import { chosenCamera, setChosenCamera } from "../vars/chosenCamera.js";
+import numberInputValueControl from "../numberInputValueControl.js"
+import changeObjectValue from "../changeObjectValue.js"
 export default function createObjectPanel(object,panelContainer,SelectionBox,TC,mainCamera,mainScene,orthoThree,layerContainer,show){
     let panel = document.createElement('div')
     panel.id = 'objectPanel'  
@@ -61,26 +63,24 @@ export default function createObjectPanel(object,panelContainer,SelectionBox,TC,
                     setInitialMouseXPosition(event.clientX); 
 
                     setInitialMouseYPosition(event.clientY);
-                    numberInputValueControl(event,number,lightProperties[object.type][param].step,lightProperties[object.type][param].min,lightProperties[object.type][param].max,param,Xmulti,Ymulti)
+                    numberInputValueControl(event,numberinpu,0.01,-99999,99999,param,Xmulti,Ymulti)
                     changeObjectValue(object,param,numberinpu)
-
+                    object.updateProjectionMatrix()
                     }
-                    numberinpu.addEventListener('mousedown',(e)=>{
-                    setInitialMouseXPosition(e.clientX
-                ); 
-                setInitialMouseYPosition(e.clientY
-                ); window.addEventListener("mousemove",cameraParamHandler)
+                numberinpu.addEventListener('mousedown',(e)=>{
+                    setInitialMouseXPosition(e.clientX); 
+                    setInitialMouseYPosition(e.clientY); 
+                    window.addEventListener("mousemove",cameraParamHandler)
                     window.addEventListener('mouseup',(e)=>{
                         window.removeEventListener('mousemove',cameraParamHandler)
                     })})
 
                     numberinpu.addEventListener('input',(e)=>{
                         object[param] = +e.target.value
-
+                        object.updateProjectionMatrix()
                     })
                 Row.append(tkeyElement,numberinpu)
                 panel.appendChild(Row)
-                console.log(param);
             })
             
             let main = mainScene.getObjectByProperty('type',"PerspectiveCamera")
