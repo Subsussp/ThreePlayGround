@@ -82,8 +82,16 @@ typeSelect.addEventListener('change',(event)=>{
     else{object.material = new THREE[arrayOfMaterialNames[typeSelect.value]]}
     document.querySelectorAll('.removeable').forEach((child)=>child.remove())
     appendMaterialParameters(indexOfMaterial ? object.material[indexOfMaterial] : object.material,panel,true)
+    panel.append(reset)
 })
+reset.addEventListener('click',(e)=>{
+    if(indexOfMaterial)object.material[indexOfMaterial] = new THREE[arrayOfMaterialNames[typeSelect.value]]
+    else{object.material = new THREE[arrayOfMaterialNames[typeSelect.value]]}
+    document.querySelectorAll('.removeable').forEach((child)=>child.remove())
+    appendMaterialParameters(indexOfMaterial ? object.material[indexOfMaterial] : object.material,panel,true)
+    panel.append(reset)
 
+})
 
 row.append(keyElement,typeSelect)
 panel.append(row)

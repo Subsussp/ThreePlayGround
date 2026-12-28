@@ -8,6 +8,7 @@ import createColorInput from "./customHtmlElements/createColorInput.js"
 import {initialMouseXPosition,setInitialMouseXPosition} from "./vars/initialMouseXPosition.js"
 import {initialMouseYPosition,setInitialMouseYPosition} from "./vars/initialMouseYPosition.js"
 import numberInputValueControl from "./numberInputValueControl.js"
+import { setTimeOutHandle, timeOutHandle ,timeoutShader,setTimeoutShader} from "./vars/timeOutHandle.js"
 
 export default function appendMaterialParameters(material,container,initialize){
     Object.entries(materialProperties[material.type]).forEach(property => {
@@ -123,11 +124,11 @@ export default function appendMaterialParameters(material,container,initialize){
           if(timeOutHandle){
             clearTimeout(timeOutHandle)
           }
-          timeOutHandle = setTimeout(() => {
+          setTimeOutHandle(setTimeout(() => {
             objectMaterial[propertyName]= e.target.value
             objectMaterial.needsUpdate = true
 
-          }, 1900);
+          }, 1900));
           
         })
         text.innerText = objectMaterial[propertyName]
@@ -152,12 +153,12 @@ export default function appendMaterialParameters(material,container,initialize){
               codeEditor.setValue(objectMaterial[propertyName])
               codeEditor.setOnChange((code)=>{
                 clearTimeout(timeoutShader)
-                timeoutShader = setTimeout(() => {
+                setTimeoutShader(setTimeout(() => {
                   fragmentShaderPreview.updateShader(code)
                     objectMaterial[propertyName] = code
                     objectMaterial.needsUpdate = true
 
-                }, 400);
+                }, 400));
               });
               makeWindow(
                 document.querySelector("#shader-preview"),

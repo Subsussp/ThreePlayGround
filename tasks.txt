@@ -2,4 +2,3 @@ search the layer list (almost done)
 
 material reset properties button
 
-fix the issue with the camera selection

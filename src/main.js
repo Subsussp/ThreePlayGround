@@ -70,6 +70,7 @@ import removeAllActiveClass from "./html_css_animation/removeAllActiveClass.js"
 import {initialMouseXPosition,setInitialMouseXPosition} from "./vars/initialMouseXPosition.js"
 import {initialMouseYPosition,setInitialMouseYPosition} from "./vars/initialMouseYPosition.js"
 import { chosenCamera ,setChosenCamera} from "./vars/chosenCamera.js";
+import {timeOutHandle,setTimeOutHandle, timeoutShader, setTimeoutShader} from "./vars/timeOutHandle.js"
 export function makeWindow(element, preview) {
     interact(element)
         .draggable({
@@ -326,13 +327,12 @@ const codeEditor = new ShaderEditor(document.querySelector('#shader-editor'),`
     gl_FragColor = vec4(1.0)
   }
 `)
-let timeoutShader;
 
 codeEditor.setOnChange((code) => {
   clearTimeout(timeoutShader)
-  timeoutShader = setTimeout(() => {
+  setTimeoutShader(setTimeout(() => {
     fragmentShaderPreview.updateShader(code)
-  }, 300);
+  }, 300));
 })
 const rayCast = new THREE.Raycaster()
 
@@ -435,7 +435,6 @@ async function createEditor(mainscene,initialization,rawObject){
   let fullscreen;
   let lastFrameTime = 0;
   let vertexEditing = window.localStorage.getItem('vertexEditing') != undefined ? window.localStorage.getItem('vertexEditing') == 'true' : false;  
-  let timeOutHandle;
   let fileName;
   let functionAfterPhotoUpload;
   let holdingAlt = false;
@@ -563,12 +562,12 @@ composer.addPass( outputPass );
       codeEditor.setValue(chosenLayer.material.fragmentShader)
       codeEditor.setOnChange((code)=>{
         clearTimeout(timeoutShader)
-        timeoutShader = setTimeout(() => {
+        setTimeoutShader(setTimeout(() => {
           fragmentShaderPreview.updateShader(code)
             chosenLayer.material.fragmentShader = code
             chosenLayer.material.needsUpdate = true
 
-        }, 400);
+        }, 400));
       });
       makeWindow(
         document.querySelector("#shader-preview"),
@@ -3326,8 +3325,6 @@ animate()`
       ${object?.material !== undefined ? '<span class="type material"></span>' : ''}
   `
     layer.addEventListener('click',(e)=>{
-      console.log(object);
-      console.log(layer);
       
       if(mainScene.uuid == object.uuid){
         chosenLayer = mainScene
@@ -4473,12 +4470,12 @@ animate()`
     if(timeOutHandle){
       clearTimeout(timeOutHandle)
     }
-    timeOutHandle = setTimeout(() => {
+    setTimeOutHandle(setTimeout(() => {
       saveSceneState()
-      timeOutHandle = null;
+      setTimeOutHandle(null);
       console.log('saved state to indexedDB.');
       
-    }, 3000);
+    }, 3000));
   }
   function saveSceneState(){        
     let pasr = mainScene.toJSON()
