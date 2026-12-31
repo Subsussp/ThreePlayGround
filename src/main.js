@@ -4559,7 +4559,7 @@ animate()`
     contextMenu.style.display = 'block';
     document.querySelector('#ungroupLayers').style.display = (chosenLayer.children.length > 1 && !chosenLayer?.children.every((s)=>s?.userData?.vertexVisual))? "block": "none"
     document.querySelector('#groupLayers').style.display = MultipleSelectedLayers.length > 1 ? "block": "none"
-    document.querySelector('#combine').style.display = MultipleSelectedLayers.length === 2 ? "block": "none"
+    document.querySelector('#union').style.display = MultipleSelectedLayers.length === 2 ? "block": "none"
     document.querySelector('#subtract').style.display =  MultipleSelectedLayers.length === 2 ? "block": "none"
     document.querySelector('#intersect').style.display =  MultipleSelectedLayers.length === 2 ? "block": "none"
      const rect = contextMenu.getBoundingClientRect();
@@ -4682,7 +4682,8 @@ animate()`
     })
     document.querySelector('#union').addEventListener('click',(e)=>{
       console.log(MultipleSelectedLayers);
-      let mesh = combine(MultipleSelectedLayers,'e.target.id')
+      console.log(e.target.id);
+      let mesh = combine(MultipleSelectedLayers[0],MultipleSelectedLayers[1],e.target.id)
       console.log(mesh);
       
     })

@@ -8,12 +8,13 @@ function toBrush(mesh){
     mesh.updateWorldMatrix(true,false)
     let brush = new Brush(mesh.geometry.clone(),mesh.material)
     brush.geometry.applyMatrix4(mesh.matrixWorld)
-    brush.applyMatrix4()
+    brush.updateMatrixWorld()
     return brush
 }
 
 
 export function combine(mesh1,mesh2,type){
+
     let out = evaluator.evaluate(toBrush(mesh1),toBrush(mesh2),operations[type])
     let mesh = new THREE.Mesh(out.geometry,out.material)
     mesh.geometry.computeBoundingBox();
