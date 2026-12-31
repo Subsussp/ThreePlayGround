@@ -75,6 +75,7 @@ import createCustomText from "./customHtmlElements/createCustomText.js"
 import numberInputValueControl from "./extraFunctions/numberInputValueControl.js";
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+import { combine } from "./helpers/csg.js";
 THREE.ObjectLoader.registerGeometry('TextGeometry', TextGeometry);
 export function makeWindow(element, preview) {
     interact(element)
@@ -4558,6 +4559,9 @@ animate()`
     contextMenu.style.display = 'block';
     document.querySelector('#ungroupLayers').style.display = (chosenLayer.children.length > 1 && !chosenLayer?.children.every((s)=>s?.userData?.vertexVisual))? "block": "none"
     document.querySelector('#groupLayers').style.display = MultipleSelectedLayers.length > 1 ? "block": "none"
+    document.querySelector('#combine').style.display = MultipleSelectedLayers.length === 2 ? "block": "none"
+    document.querySelector('#subtract').style.display =  MultipleSelectedLayers.length === 2 ? "block": "none"
+    document.querySelector('#intersect').style.display =  MultipleSelectedLayers.length === 2 ? "block": "none"
      const rect = contextMenu.getBoundingClientRect();
 
     contextMenu.style.left = Math.min(
@@ -4675,6 +4679,22 @@ animate()`
       let duplicated = chosenLayer.clone()
       chosenLayer.parent.add(duplicated)
       updateLayers({child:duplicated})
+    })
+    document.querySelector('#union').addEventListener('click',(e)=>{
+      console.log(MultipleSelectedLayers);
+      let mesh = combine(MultipleSelectedLayers,'e.target.id')
+      console.log(mesh);
+      
+    })
+    document.querySelector('#subtract').addEventListener("click",(e)=>{
+      let mesh = combine(...MultipleSelectedLayers,e.target.id)
+      console.log(mesh);
+      
+    })
+    document.querySelector('#intersect').addEventListener("click",(e)=>{
+      let mesh = combine(...MultipleSelectedLayers,e.target.id)
+      console.log(mesh);
+
     })
   }
 
