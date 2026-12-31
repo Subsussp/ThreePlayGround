@@ -4684,11 +4684,13 @@ animate()`
       let mesh = combine(MultipleSelectedLayers[0],MultipleSelectedLayers[1],e.target.id)
       const [a, b] = MultipleSelectedLayers;
       const parent = a.parent === b.parent ? a.parent : mainscene;
+      hideTransformAndSelectionBox()
       TC.detach()
+      removeAllActiveClass()
       parent.attach(mesh)
       a.removeFromParent()
       b.removeFromParent()
-
+      chosenLayer = mesh
       MultipleSelectedLayers = [mesh]
     })
     document.querySelector('#subtract').addEventListener("click",(e)=>{
@@ -4698,9 +4700,11 @@ animate()`
       const parent = a.parent === b.parent ? a.parent : mainscene;
       hideTransformAndSelectionBox()
       TC.detach()
+      removeAllActiveClass()
       parent.attach(mesh)
       a.removeFromParent()
       b.removeFromParent()
+      chosenLayer = mesh
 
       MultipleSelectedLayers = [mesh]
       MultipleSelectedLayersUuids = [mesh.uuid]
@@ -4710,10 +4714,13 @@ animate()`
       console.log(mesh);
       const [a, b] = MultipleSelectedLayers;
       const parent = a.parent === b.parent ? a.parent : mainscene;
+      hideTransformAndSelectionBox()
       TC.detach()
+      removeAllActiveClass()
       parent.attach(mesh)
       a.removeFromParent()
       b.removeFromParent()
+      chosenLayer = mesh
 
       MultipleSelectedLayers = [mesh]
     })
