@@ -4681,21 +4681,41 @@ animate()`
       updateLayers({child:duplicated})
     })
     document.querySelector('#union').addEventListener('click',(e)=>{
-      console.log(MultipleSelectedLayers);
-      console.log(e.target.id);
       let mesh = combine(MultipleSelectedLayers[0],MultipleSelectedLayers[1],e.target.id)
-      console.log(mesh);
-      
+      const [a, b] = MultipleSelectedLayers;
+      const parent = a.parent === b.parent ? a.parent : mainscene;
+      TC.detach()
+      parent.attach(mesh)
+      a.removeFromParent()
+      b.removeFromParent()
+
+      MultipleSelectedLayers = [mesh]
     })
     document.querySelector('#subtract').addEventListener("click",(e)=>{
       let mesh = combine(...MultipleSelectedLayers,e.target.id)
       console.log(mesh);
-      
+      const [a, b] = MultipleSelectedLayers;
+      const parent = a.parent === b.parent ? a.parent : mainscene;
+      hideTransformAndSelectionBox()
+      TC.detach()
+      parent.attach(mesh)
+      a.removeFromParent()
+      b.removeFromParent()
+
+      MultipleSelectedLayers = [mesh]
+      MultipleSelectedLayersUuids = [mesh.uuid]
     })
     document.querySelector('#intersect').addEventListener("click",(e)=>{
       let mesh = combine(...MultipleSelectedLayers,e.target.id)
       console.log(mesh);
+      const [a, b] = MultipleSelectedLayers;
+      const parent = a.parent === b.parent ? a.parent : mainscene;
+      TC.detach()
+      parent.attach(mesh)
+      a.removeFromParent()
+      b.removeFromParent()
 
+      MultipleSelectedLayers = [mesh]
     })
   }
 
