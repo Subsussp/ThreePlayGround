@@ -1,7 +1,7 @@
 import { ADDITION, Brush,Evaluator,INTERSECTION,SUBTRACTION } from "three-bvh-csg";
 import * as THREE from 'three'
 let evaluator = new Evaluator()
-let operations = {union: ADDITION,substract: SUBTRACTION,intersect:INTERSECTION}
+let operations = {union: ADDITION,subtract: SUBTRACTION,intersect:INTERSECTION}
 
 
 function toBrush(mesh){

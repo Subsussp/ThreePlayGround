@@ -4688,10 +4688,16 @@ animate()`
       TC.detach()
       removeAllActiveClass()
       parent.attach(mesh)
-      a.removeFromParent()
-      b.removeFromParent()
+      a.removeFromParent();
+      b.removeFromParent();
+      [a, b].forEach((old) => {
+        layerContainer.querySelectorAll(`[data-uuid="${old.uuid}"]`)
+          .forEach((row) => row.remove())
+      })
       chosenLayer = mesh
       MultipleSelectedLayers = [mesh]
+      MultipleSelectedLayersUuids = [mesh.uuid]
+      updateLayers({ child: mesh })
     })
     document.querySelector('#subtract').addEventListener("click",(e)=>{
       let mesh = combine(...MultipleSelectedLayers,e.target.id)
@@ -4702,12 +4708,16 @@ animate()`
       TC.detach()
       removeAllActiveClass()
       parent.attach(mesh)
-      a.removeFromParent()
-      b.removeFromParent()
+      a.removeFromParent();
+      b.removeFromParent();
+      [a, b].forEach((old) => {
+        layerContainer.querySelectorAll(`[data-uuid="${old.uuid}"]`)
+          .forEach((row) => row.remove())
+      })
       chosenLayer = mesh
-
       MultipleSelectedLayers = [mesh]
       MultipleSelectedLayersUuids = [mesh.uuid]
+      updateLayers({ child: mesh })
     })
     document.querySelector('#intersect').addEventListener("click",(e)=>{
       let mesh = combine(...MultipleSelectedLayers,e.target.id)
@@ -4718,11 +4728,16 @@ animate()`
       TC.detach()
       removeAllActiveClass()
       parent.attach(mesh)
-      a.removeFromParent()
-      b.removeFromParent()
+      a.removeFromParent();
+      b.removeFromParent();
       chosenLayer = mesh
-
+[a, b].forEach((old) => {
+  layerContainer.querySelectorAll(`[data-uuid="${old.uuid}"]`)
+    .forEach((row) => row.remove())
+})
       MultipleSelectedLayers = [mesh]
+      MultipleSelectedLayersUuids = [mesh.uuid]
+      updateLayers({ child: mesh })
     })
   }
 
