@@ -13,11 +13,11 @@ a web-based 3D editor built from scratch on top of [**Three.js**
 - Layers control and layer search by name
 - You can export scenes as glb/gltf/obj/stl/svg/ply/fbx/drc
 - Vertecies Editing 
-- auto save (working for simple stuff)
-- auto scene js file creation/sync using my Vscode bridge extention
-- a fragment shader code editor integrated in the website with a preview window 
-- customizable UI you can rearrange nav bar elements
-
+- Auto save (working for simple stuff)
+- Auto scene js file creation/sync using my Vscode bridge extention
+- A fragment shader code editor integrated in the website with a preview window 
+- Customizable UI you can rearrange nav bar elements
+- You can combine,subtract or intersect meshes  
 
 # How to use it 
 You can simply visit the website :) 
