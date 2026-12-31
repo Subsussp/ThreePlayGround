@@ -1,0 +1,5 @@
+? to show all shortcuts i'll steal the stuff from the readme
+
+snap into grid or whatever
+
+move objects with the arrow keys

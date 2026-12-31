@@ -38,7 +38,7 @@ You can simply visit the website :)
 
 `⬇` To select the previous layer
 
-`Backspace` To delete the selected layer
+`Backspace` or `Delete` To delete the selected layer
 
 `C` To customize the editor layout
 

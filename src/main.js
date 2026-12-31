@@ -590,6 +590,7 @@ composer.addPass( outputPass );
     }
   })
   newbutton.addEventListener('click',(e)=>{
+    if(!confirm('Are u sure you want to clear your scene'))return
     disposeEverything()
     saveSceneState()
   })
@@ -4042,8 +4043,8 @@ animate()`
       if (isTyping) return;
       if(e.key == "Alt"){
         holdingAlt = true
-      }
-      if(e.code == "Backspace"){
+      }      
+      if(e.code == "Backspace" || e.code == "Delete"){
         if(chosenLayer?.uuid == mainCamera.uuid){
           showMessage("You can't delete the main camera")
           return
@@ -4730,11 +4731,11 @@ animate()`
       parent.attach(mesh)
       a.removeFromParent();
       b.removeFromParent();
-      chosenLayer = mesh
-[a, b].forEach((old) => {
-  layerContainer.querySelectorAll(`[data-uuid="${old.uuid}"]`)
-    .forEach((row) => row.remove())
-})
+      chosenLayer = mesh;
+      [a, b].forEach((old) => {
+        layerContainer.querySelectorAll(`[data-uuid="${old.uuid}"]`)
+          .forEach((row) => row.remove())
+      })
       MultipleSelectedLayers = [mesh]
       MultipleSelectedLayersUuids = [mesh.uuid]
       updateLayers({ child: mesh })
